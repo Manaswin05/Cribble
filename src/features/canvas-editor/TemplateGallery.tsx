@@ -102,6 +102,34 @@ export const CANVAS_TEMPLATES: CanvasPresetTemplate[] = [
   },
 ];
 
+export function TemplateMiniPreview({ tpl }: { tpl: CanvasPresetTemplate }) {
+  return (
+    <div className={`w-full h-full bg-gradient-to-br ${tpl.accentGradient} p-3 flex flex-col justify-between relative overflow-hidden`}>
+      {/* Decorative mini wireframe reflecting actual template composition */}
+      <div className="absolute -right-5 -bottom-5 w-24 h-24 rounded-full bg-white/15 blur-sm pointer-events-none" />
+      <div className="relative z-10 flex items-center justify-between">
+        <span className="px-2 py-0.5 text-[9px] font-semibold bg-black/45 text-white rounded-full backdrop-blur-xs">
+          {tpl.category}
+        </span>
+        <span className="text-[9px] font-mono text-white/80 bg-black/30 px-1.5 py-0.5 rounded">
+          {tpl.width}×{tpl.height}
+        </span>
+      </div>
+
+      {/* Miniature design mockup */}
+      <div className="relative z-10 my-auto py-1.5">
+        <div className="w-3/4 h-2 rounded bg-white/90 mb-1.5" />
+        <div className="w-1/2 h-1.5 rounded bg-white/55 mb-2" />
+        <div className="inline-flex px-2 py-0.5 rounded-full bg-white/90 text-[8px] font-bold text-slate-900">
+          {tpl.name.split(' ')[0]}
+        </div>
+      </div>
+
+      <Sparkles className="w-3.5 h-3.5 text-white/75 self-end opacity-0 group-hover:opacity-100 transition-opacity relative z-10" />
+    </div>
+  );
+}
+
 export function TemplateGallery() {
   const { loadElements, setCanvasSize, setBackgroundColor } = useCanvasStore();
   const [query, setQuery] = useState('');
@@ -138,11 +166,8 @@ export function TemplateGallery() {
             onClick={() => applyTemplate(tpl)}
             className="group text-left rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-brand-400 transition-all"
           >
-            <div className={`h-24 bg-gradient-to-br ${tpl.accentGradient} p-2.5 flex flex-col justify-between relative`}>
-              <span className="self-start px-1.5 py-0.5 text-[9px] font-semibold bg-black/35 text-white rounded">
-                {tpl.category}
-              </span>
-              <Sparkles className="w-4 h-4 text-white/70 self-end opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="h-24">
+              <TemplateMiniPreview tpl={tpl} />
             </div>
             <div className="p-2">
               <div className="text-xs font-medium text-white truncate">{tpl.name}</div>

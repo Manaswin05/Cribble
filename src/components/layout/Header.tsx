@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    Header — Top navigation bar for Dashboard, Templates & Settings
-   HCI Rule 4: Closure via step-by-step New Project modal
+   Adaptive Light/Dark glass UI · Theme toggle · Top-Right User Profile
    ═══════════════════════════════════════════════════════════════════ */
 'use client';
 
@@ -9,11 +9,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Plus, LayoutDashboard, LayoutTemplate, Settings, Sparkles,
-  Palette, Image as ImageIcon, Video, Music, Check
+  Palette, Image as ImageIcon, Video, Music, Check, Sun, Moon
 } from 'lucide-react';
 import { Button, Input, Modal } from '@/components/ui';
 import { useProjectStore } from '@/stores/project-store';
 import { useCanvasStore } from '@/stores/canvas-store';
+import { useSettingsStore } from '@/stores/settings-store';
+import { useResolvedTheme } from './ThemeProvider';
+import { UserMenu } from './UserMenu';
 import { CANVAS_PRESETS } from '@/lib/constants';
 import type { EditorMode } from '@/types';
 import { cn } from '@/lib/utils';
@@ -37,6 +40,8 @@ export function Header() {
   const router = useRouter();
   const { createProject, setEditorMode } = useProjectStore();
   const { setCanvasSize, loadElements } = useCanvasStore();
+  const { updateSettings } = useSettingsStore();
+  const resolvedTheme = useResolvedTheme();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState('Untitled Creative');
@@ -63,17 +68,17 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 bg-surface-950/85 backdrop-blur-xl border-b border-white/10 flex items-center justify-between text-white">
+      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 bg-white/85 dark:bg-surface-950/85 backdrop-blur-xl border-b border-slate-200 dark:border-white/10 flex items-center justify-between text-slate-900 dark:text-white transition-colors">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-brand-200 to-cyan-300 bg-clip-text text-transparent">
+              <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-slate-900 via-brand-600 to-cyan-600 dark:from-white dark:via-brand-200 dark:to-cyan-300 bg-clip-text text-transparent">
                 Cribble
               </span>
-              <span className="text-[10px] text-white/40 -mt-1 tracking-widest uppercase">Studio 2.0</span>
+              <span className="text-[10px] text-slate-400 dark:text-white/40 -mt-1 tracking-widest uppercase">Studio 2.0</span>
             </div>
           </Link>
 
@@ -87,8 +92,8 @@ export function Header() {
                   className={cn(
                     'flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all',
                     active
-                      ? 'bg-white/15 text-white shadow-sm'
-                      : 'text-white/60 hover:text-white hover:bg-white/5'
+                      ? 'bg-brand-50 dark:bg-white/15 text-brand-700 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
                   )}
                 >
                   {link.icon}
@@ -99,13 +104,16 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/editor/canvas"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/75 hover:text-white border border-white/15 hover:border-white/30 transition-colors"
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => updateSettings({ theme: resolvedTheme === 'dark' ? 'light' : 'dark' })}
+            aria-label="Toggle Light/Dark theme"
+            title={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/15 flex items-center justify-center text-slate-700 dark:text-white/80 transition-colors"
           >
-            Open Studio
-          </Link>
+            {resolvedTheme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-brand-600" />}
+          </button>
+
           <Button
             variant="primary"
             size="sm"
@@ -113,8 +121,11 @@ export function Header() {
             onClick={() => setModalOpen(true)}
             className="rounded-xl shadow-lg shadow-brand-500/25"
           >
-            New Project
+            <span className="hidden sm:inline">New Project</span>
+            <span className="sm:hidden">New</span>
           </Button>
+
+          <UserMenu />
         </div>
       </header>
 
@@ -128,7 +139,7 @@ export function Header() {
           />
 
           <div>
-            <label className="text-xs font-medium text-surface-800/70 mb-2 block">Choose Studio Mode</label>
+            <label className="text-xs font-medium text-surface-800/70 dark:text-white/70 mb-2 block">Choose Studio Mode</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {MODE_OPTIONS.map(opt => (
                 <button
@@ -137,16 +148,16 @@ export function Header() {
                   className={cn(
                     'p-3 rounded-xl border text-left transition-all flex flex-col gap-1.5',
                     mode === opt.id
-                      ? 'border-brand-500 bg-brand-50/70 text-brand-700 ring-2 ring-brand-500/20'
-                      : 'border-surface-200 hover:border-surface-300 bg-white'
+                      ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-500/20 text-brand-700 dark:text-brand-200 ring-2 ring-brand-500/20'
+                      : 'border-surface-200 dark:border-white/15 hover:border-surface-300 dark:hover:border-white/30 bg-white dark:bg-surface-950'
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={mode === opt.id ? 'text-brand-600' : 'text-surface-800/60'}>{opt.icon}</span>
-                    {mode === opt.id && <Check className="w-3.5 h-3.5 text-brand-600" />}
+                    <span className={mode === opt.id ? 'text-brand-600 dark:text-brand-300' : 'text-surface-800/60 dark:text-white/60'}>{opt.icon}</span>
+                    {mode === opt.id && <Check className="w-3.5 h-3.5 text-brand-600 dark:text-brand-300" />}
                   </div>
                   <div className="text-xs font-semibold">{opt.label}</div>
-                  <div className="text-[11px] text-surface-800/50 leading-tight">{opt.desc}</div>
+                  <div className="text-[11px] text-surface-800/55 dark:text-white/50 leading-tight">{opt.desc}</div>
                 </button>
               ))}
             </div>
@@ -154,7 +165,7 @@ export function Header() {
 
           {mode === 'canvas' && (
             <div>
-              <label className="text-xs font-medium text-surface-800/70 mb-2 block">Canvas Preset</label>
+              <label className="text-xs font-medium text-surface-800/70 dark:text-white/70 mb-2 block">Canvas Preset</label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1">
                 {CANVAS_PRESETS.map((preset, idx) => (
                   <button
@@ -163,15 +174,15 @@ export function Header() {
                     className={cn(
                       'p-2.5 rounded-xl border text-left transition-all',
                       selectedPreset === idx
-                        ? 'border-brand-500 bg-brand-50 text-brand-700'
-                        : 'border-surface-200 hover:bg-surface-50'
+                        ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-200'
+                        : 'border-surface-200 dark:border-white/15 hover:bg-surface-50 dark:hover:bg-white/5'
                     )}
                   >
                     <div className="text-xs font-semibold flex items-center gap-1.5">
                       <span>{preset.icon}</span>
                       <span>{preset.name}</span>
                     </div>
-                    <div className="text-[11px] text-surface-800/50 mt-0.5 tabular-nums">
+                    <div className="text-[11px] text-surface-800/50 dark:text-white/50 mt-0.5 tabular-nums">
                       {preset.width} × {preset.height} px
                     </div>
                   </button>
@@ -186,7 +197,7 @@ export function Header() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-surface-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-surface-100 dark:border-white/10">
             <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button variant="primary" size="sm" onClick={handleCreate}>Create & Open Studio</Button>
           </div>

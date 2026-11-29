@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    Templates Page — Searchable Multi-Category Design Templates Gallery
+   Light & Dark mode ready with miniature wireframe previews.
    ═══════════════════════════════════════════════════════════════════ */
 'use client';
 
@@ -9,7 +10,9 @@ import { motion } from 'framer-motion';
 import { Search, Sparkles, ArrowRight } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Button, Tabs } from '@/components/ui';
-import { CANVAS_TEMPLATES, type CanvasPresetTemplate } from '@/features/canvas-editor/TemplateGallery';
+import {
+  CANVAS_TEMPLATES, TemplateMiniPreview, type CanvasPresetTemplate,
+} from '@/features/canvas-editor/TemplateGallery';
 import { useCanvasStore } from '@/stores/canvas-store';
 import { useProjectStore } from '@/stores/project-store';
 import { generateId } from '@/lib/utils';
@@ -100,25 +103,25 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D14] text-white flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0D14] text-slate-900 dark:text-white flex flex-col transition-colors">
       <Header />
 
       <main className="max-w-7xl w-full mx-auto px-6 sm:px-8 py-10 space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold flex items-center gap-2.5">
-              <Sparkles className="w-6 h-6 text-brand-400" /> Creative Templates
+              <Sparkles className="w-6 h-6 text-brand-500 dark:text-brand-400" /> Creative Templates
             </h1>
-            <p className="text-sm text-white/60 mt-1">Pre-engineered compositions ready to customize in the vector Canvas Studio.</p>
+            <p className="text-sm text-slate-600 dark:text-white/60 mt-1">Pre-engineered compositions ready to customize in the vector Canvas Studio.</p>
           </div>
 
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search templates..."
-              className="w-full h-10 pl-9 pr-3 text-sm bg-surface-900 border border-white/15 rounded-xl text-white placeholder:text-white/35 focus:outline-none focus:border-brand-400"
+              className="w-full h-10 pl-9 pr-3 text-sm bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/15 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/35 focus:outline-none focus:border-brand-400"
             />
           </div>
         </div>
@@ -126,7 +129,7 @@ export default function TemplatesPage() {
         <Tabs
           active={category}
           onChange={setCategory}
-          className="bg-surface-900 border border-white/10 w-fit"
+          className="w-fit"
           tabs={[
             { id: 'All', label: 'All' },
             { id: 'Social', label: 'Social Media' },
@@ -143,13 +146,10 @@ export default function TemplatesPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="group rounded-2xl overflow-hidden bg-surface-900 border border-white/10 hover:border-brand-400 transition-all flex flex-col"
+              className="group rounded-2xl overflow-hidden bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 hover:border-brand-400 shadow-sm hover:shadow-xl transition-all flex flex-col"
             >
-              <div className={`h-40 bg-gradient-to-br ${tpl.accentGradient} p-4 flex flex-col justify-between`}>
-                <span className="self-start px-2.5 py-0.5 text-[10px] font-semibold rounded-full bg-black/45 text-white">
-                  {tpl.category}
-                </span>
-                <span className="text-xs font-mono text-white/80">{tpl.width} × {tpl.height}</span>
+              <div className="h-40">
+                <TemplateMiniPreview tpl={tpl} />
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                 <h3 className="text-sm font-bold">{tpl.name}</h3>

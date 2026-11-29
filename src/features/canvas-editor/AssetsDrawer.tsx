@@ -66,24 +66,24 @@ export function AssetsDrawer() {
   }
 
   return (
-    <div className="w-[268px] h-full bg-surface-900 text-white border-r border-white/10 flex flex-col shrink-0 select-none">
+    <div className="w-[288px] h-full bg-surface-900 text-white border-r border-white/10 flex flex-col shrink-0 select-none">
       {/* Drawer Tab Header */}
       <div className="p-2 border-b border-white/10 flex items-center justify-between gap-1">
-        <div className="flex items-center gap-0.5 flex-1 overflow-x-auto">
+        <div className="grid grid-cols-5 gap-0.5 flex-1 min-w-0">
           {TABS.map(t => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
               title={t.label}
               className={cn(
-                'flex-1 py-1.5 px-1.5 rounded-lg flex flex-col items-center gap-0.5 text-[10px] font-medium transition-colors',
+                'py-1.5 px-0.5 rounded-lg flex flex-col items-center gap-0.5 text-[10px] font-medium transition-colors truncate',
                 activeTab === t.id
                   ? 'bg-brand-500/25 text-brand-300'
                   : 'text-white/50 hover:text-white hover:bg-white/5'
               )}
             >
               {t.icon}
-              <span>{t.label}</span>
+              <span className="truncate max-w-full">{t.label}</span>
             </button>
           ))}
         </div>

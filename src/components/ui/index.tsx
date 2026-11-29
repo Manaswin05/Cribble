@@ -22,10 +22,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700 shadow-sm',
-  secondary: 'bg-surface-100 text-surface-900 hover:bg-surface-200 active:bg-surface-300',
-  ghost: 'text-surface-800 hover:bg-surface-100 active:bg-surface-200',
+  secondary: 'bg-surface-100 dark:bg-white/10 text-surface-900 dark:text-white hover:bg-surface-200 dark:hover:bg-white/15 active:bg-surface-300',
+  ghost: 'text-surface-800 dark:text-white/80 hover:bg-surface-100 dark:hover:bg-white/10 active:bg-surface-200',
   danger: 'bg-error text-white hover:bg-red-600 active:bg-red-700',
-  outline: 'border border-surface-300 text-surface-800 hover:bg-surface-50 active:bg-surface-100',
+  outline: 'border border-surface-300 dark:border-white/20 text-surface-800 dark:text-white hover:bg-surface-50 dark:hover:bg-white/10 active:bg-surface-100',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -67,21 +67,21 @@ interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 export const Input = forwardRef<HTMLInputElement, InputFieldProps>(
   ({ label, icon, error, suffix, className, ...props }, ref) => (
     <div className="flex flex-col gap-1">
-      {label && <label className="text-xs font-medium text-surface-800/70">{label}</label>}
+      {label && <label className="text-xs font-medium text-surface-800/75 dark:text-white/70">{label}</label>}
       <div className="relative flex items-center">
-        {icon && <span className="absolute left-2.5 text-surface-800/40">{icon}</span>}
+        {icon && <span className="absolute left-2.5 text-surface-800/45 dark:text-white/45">{icon}</span>}
         <input
           ref={ref}
           className={cn(
-            'w-full h-8 px-3 text-sm bg-surface-100 border border-surface-200 rounded-lg',
+            'w-full h-8 px-3 text-sm bg-surface-100 dark:bg-surface-950 border border-surface-200 dark:border-white/15 rounded-lg text-surface-900 dark:text-white',
             'focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent',
-            'placeholder:text-surface-800/30 transition-all',
+            'placeholder:text-surface-800/35 dark:placeholder:text-white/30 transition-all',
             icon && 'pl-8', suffix && 'pr-8', error && 'border-error',
             className
           )}
           {...props}
         />
-        {suffix && <span className="absolute right-2.5 text-xs text-surface-800/40">{suffix}</span>}
+        {suffix && <span className="absolute right-2.5 text-xs text-surface-800/45 dark:text-white/45">{suffix}</span>}
       </div>
       {error && <p className="text-xs text-error">{error}</p>}
     </div>
@@ -108,11 +108,11 @@ export function Slider({ label, value, min = 0, max = 100, step = 1, onChange, o
     <div className="flex flex-col gap-1.5">
       {label && (
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-surface-800/70 flex items-center gap-1.5">
-            {icon && <span className="text-surface-800/40">{icon}</span>}
+          <span className="text-xs font-medium text-surface-800/75 dark:text-white/70 flex items-center gap-1.5">
+            {icon && <span className="text-surface-800/45 dark:text-white/45">{icon}</span>}
             {label}
           </span>
-          <span className="text-xs text-surface-800/50 tabular-nums">{value}{suffix}</span>
+          <span className="text-xs text-surface-800/55 dark:text-white/55 tabular-nums">{value}{suffix}</span>
         </div>
       )}
       <input
@@ -145,15 +145,15 @@ export function ColorPicker({ label, value, onChange, presets = defaultPresets, 
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <span className="text-xs font-medium text-surface-800/70 flex items-center gap-1.5">
-          {icon && <span className="text-surface-800/40">{icon}</span>}
+        <span className="text-xs font-medium text-surface-800/75 dark:text-white/70 flex items-center gap-1.5">
+          {icon && <span className="text-surface-800/45 dark:text-white/45">{icon}</span>}
           {label}
         </span>
       )}
       <div className="flex items-center gap-2">
         <div className="relative">
           <div
-            className="w-8 h-8 rounded-lg border border-surface-200 cursor-pointer shadow-sm"
+            className="w-8 h-8 rounded-lg border border-surface-200 dark:border-white/15 cursor-pointer shadow-sm"
             style={{ backgroundColor: value === 'transparent' ? undefined : value }}
           >
             {value === 'transparent' && (
@@ -171,7 +171,7 @@ export function ColorPicker({ label, value, onChange, presets = defaultPresets, 
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="flex-1 h-8 px-2 text-xs font-mono bg-surface-100 border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+          className="flex-1 h-8 px-2 text-xs font-mono bg-surface-100 dark:bg-surface-950 border border-surface-200 dark:border-white/15 rounded-lg text-surface-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-400"
         />
       </div>
       <div className="flex flex-wrap gap-1.5 mt-1">
@@ -221,12 +221,12 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
             transition={{ type: 'spring', duration: 0.3 }}
-            className={cn('relative bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-hidden', className)}
+            className={cn('relative bg-white dark:bg-surface-900 text-surface-900 dark:text-white border border-slate-200 dark:border-white/15 rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-hidden', className)}
           >
             {title && (
-              <div className="flex items-center justify-between px-6 py-4 border-b border-surface-100">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-surface-100 dark:border-white/10">
                 <h2 className="text-lg font-semibold">{title}</h2>
-                <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-100 transition-colors">
+                <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-100 dark:hover:bg-white/10 transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -288,15 +288,15 @@ export function Select({ label, value, options, onChange, icon }: SelectProps) {
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <span className="text-xs font-medium text-surface-800/70 flex items-center gap-1.5">
-          {icon && <span className="text-surface-800/40">{icon}</span>}
+        <span className="text-xs font-medium text-surface-800/75 dark:text-white/70 flex items-center gap-1.5">
+          {icon && <span className="text-surface-800/45 dark:text-white/45">{icon}</span>}
           {label}
         </span>
       )}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 px-2 text-sm bg-surface-100 border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 cursor-pointer"
+        className="h-8 px-2 text-sm bg-surface-100 dark:bg-surface-950 border border-surface-200 dark:border-white/15 text-surface-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 cursor-pointer"
       >
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -314,7 +314,7 @@ interface TabsProps {
 
 export function Tabs({ tabs, active, onChange, className }: TabsProps) {
   return (
-    <div className={cn('flex gap-1 p-1 bg-surface-100 rounded-xl', className)}>
+    <div className={cn('flex gap-1 p-1 bg-slate-100 dark:bg-surface-900 border border-slate-200/80 dark:border-white/10 rounded-xl', className)}>
       {tabs.map(tab => (
         <button
           key={tab.id}
@@ -322,8 +322,8 @@ export function Tabs({ tabs, active, onChange, className }: TabsProps) {
           className={cn(
             'flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all',
             active === tab.id
-              ? 'bg-white text-brand-600 shadow-sm'
-              : 'text-surface-800/60 hover:text-surface-800'
+              ? 'bg-white dark:bg-brand-500 text-brand-600 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white'
           )}
         >
           {tab.icon}
@@ -345,12 +345,12 @@ interface SectionProps {
 export function Section({ title, icon, children, defaultOpen = true }: SectionProps) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-surface-100 last:border-0">
+    <div className="border-b border-surface-100 dark:border-white/10 last:border-0">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-surface-800/60 uppercase tracking-wider hover:bg-surface-50 transition-colors"
+        className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-surface-800/65 dark:text-white/60 uppercase tracking-wider hover:bg-surface-50 dark:hover:bg-white/5 transition-colors"
       >
-        {icon && <span className="text-surface-800/40">{icon}</span>}
+        {icon && <span className="text-surface-800/45 dark:text-white/45">{icon}</span>}
         {title}
         <svg className={cn('w-3 h-3 ml-auto transition-transform', open && 'rotate-180')} fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
