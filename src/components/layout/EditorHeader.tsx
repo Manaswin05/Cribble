@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   ArrowLeft, Undo2, Redo2, Download, Share2, Save,
   Keyboard, Box, Palette, Image as ImageIcon, Video, Music, Check
@@ -15,20 +15,19 @@ import { Tooltip, Button } from '@/components/ui';
 import { useCanvasStore } from '@/stores/canvas-store';
 import { useProjectStore } from '@/stores/project-store';
 import type { EditorMode } from '@/types';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { ShortcutsModal } from './ShortcutsModal';
+import { UserMenu } from './UserMenu';
 
-const STUDIO_MODES: { id: EditorMode; label: string; path: string; icon: React.ReactNode }[] = [
-  { id: 'canvas', label: 'Canvas', path: '/editor/canvas', icon: <Palette className="w-3.5 h-3.5" /> },
-  { id: 'photo', label: 'Photo', path: '/editor/photo', icon: <ImageIcon className="w-3.5 h-3.5" /> },
-  { id: 'video', label: 'Video', path: '/editor/video', icon: <Video className="w-3.5 h-3.5" /> },
-  { id: 'audio', label: 'Audio', path: '/editor/audio', icon: <Music className="w-3.5 h-3.5" /> },
-];
+const MODE_BADGE: Record<EditorMode, { label: string; icon: React.ReactNode }> = {
+  canvas: { label: 'Design Canvas', icon: <Palette className="w-3.5 h-3.5 text-brand-300" /> },
+  photo: { label: 'Photo Studio', icon: <ImageIcon className="w-3.5 h-3.5 text-pink-300" /> },
+  video: { label: 'Video Editor', icon: <Video className="w-3.5 h-3.5 text-cyan-300" /> },
+  audio: { label: 'Audio Studio', icon: <Music className="w-3.5 h-3.5 text-emerald-300" /> },
+};
 
 export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const {
     undo, redo, historyIndex, history, zoom, setZoom,
     width, height, backgroundColor, elements,
@@ -42,6 +41,9 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
 
   const activeProject = projects.find(p => p.id === activeProjectId);
   const [localName, setLocalName] = useState(activeProject?.name || 'Untitled Studio');
+  React.useEffect(() => {
+    if (activeProject?.name) setLocalName(activeProject.name);
+  }, [activeProject?.name]);
   const [savedFlash, setSavedFlash] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
@@ -113,24 +115,10 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             className="w-36 sm:w-44 h-8 px-2 text-sm font-medium bg-white/5 hover:bg-white/10 focus:bg-white/10 border border-transparent focus:border-brand-400 rounded-lg outline-none truncate transition-colors"
           />
 
-          <div className="hidden lg:flex items-center gap-0.5 p-0.5 bg-surface-950 rounded-lg border border-white/10">
-            {STUDIO_MODES.map(m => {
-              const active = currentMode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  onClick={() => router.push(m.path)}
-                  className={cn(
-                    'flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all',
-                    active ? 'bg-brand-500 text-white shadow-sm' : 'text-white/55 hover:text-white hover:bg-white/5'
-                  )}
-                >
-                  {m.icon}
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
+          <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-white/75">
+            {MODE_BADGE[currentMode].icon}
+            {MODE_BADGE[currentMode].label}
+          </span>
         </div>
 
         {/* Center: Undo/Redo + Zoom */}
@@ -216,6 +204,10 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Export</span>
           </Button>
+
+          <div className="pl-1 border-l border-white/10">
+            <UserMenu compact />
+          </div>
         </div>
       </header>
 
