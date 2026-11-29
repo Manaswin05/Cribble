@@ -1,134 +1,28 @@
-# 🏗️ Cribble Gen AI Architecture
+# Cribble 2.0 — System Architecture
 
 ## Overview
-Transform Cribble into a Gen AI-powered design platform where users can generate, store, and manage designs using natural language prompts.
+Cribble 2.0 is a modular Canva-grade creative suite spanning four studio editors (**Canvas**, **Photo**, **Video**, **Audio**) backed by a decoupled MERN API, a Python FastAPI + CrewAI multi-agent AI service, and Solidity smart contracts for decentralized ownership & customization freedom.
 
-## Tech Stack
+## Architecture Layers
 
-### Frontend
-- **React 19** + TypeScript
-- **Vite** for bundling
-- **Tailwind CSS** for styling
-- **Axios** for API calls
+### 1. Frontend Creative Studio (Next.js 15 + React 19 + TypeScript)
+- **State**: Zustand + Immer (`canvas-store`, `project-store`, `settings-store`, `ai-store`, `customization-store`).
+- **3D Rendering**: Three.js (`@react-three/fiber`, `@react-three/drei`) for the interactive Studio Hero and the live 3D Stage Mockup viewer.
+- **Editors**:
+  - **Canvas**: High-DPI HTML5 Canvas engine, 8-handle resize, rotation, snap guides, inline text edit, freehand paths, PNG/SVG/JSON export, and icon-driven internal `PropertiesPanel`.
+  - **Photo**: Imperative ref API (`getImage`, `hasChanges`, `reset`), real pixel pipeline (filters, temperature, vignette, crop, flip/rotate, corner radius, brush/text annotations), Before/After comparison slider.
+  - **Video**: Multi-track timeline, drag/split clips, transitions, timed text overlays, and real WebM export via `MediaRecorder`.
+  - **Audio**: WaveSurfer.js + Canvas waveform, region trim selection, Web Audio API DSP rack (3-band EQ, delay, pan, gain, live VU meters), and WAV export.
 
-### Backend (Node.js)
-- **Express.js** - REST API server
-- **MongoDB** - Design storage (localhost)
-- **Mongoose** - ODM for MongoDB
-- **CORS** - Cross-origin requests
+### 2. MERN Backend (`server/`)
+- **Express + TypeScript + Mongoose**: REST API (`/api/projects`, `/api/templates`, `/api/presets`, `/api/ai`, `/api/health`).
+- **Graceful Local-First Mode**: Continues operating even if MongoDB is offline; client stores remain functional.
 
-### AI Service (Python)
-- **FastAPI** - High-performance API
-- **PyMongo** - MongoDB driver
-- **Google Gemini API** - AI design generation
-- **Pydantic** - Data validation
+### 3. Python AI Service (`ai-service/`)
+- **FastAPI + CrewAI**: 4-agent creative crew (`DesignDirector`, `ColorExpert`, `LayoutArchitect`, `ContentWriter`).
+- **Bring Your Own Key (BYOK)**: Accepts user-provided Gemini, OpenAI, Anthropic, or Custom/Local Ollama keys per request.
 
-## System Flow
-
-```
-User Prompt → React Frontend → Express API → FastAPI AI Service
-                                    ↓                ↓
-                                MongoDB ← Design JSON
-```
-
-## API Endpoints
-
-### Express Backend (Port 4000)
-
-#### Designs
-- `POST /api/designs` - Create new design
-- `GET /api/designs` - Get all designs
-- `GET /api/designs/:id` - Get design by ID
-- `PUT /api/designs/:id` - Update design
-- `DELETE /api/designs/:id` - Delete design
-- `GET /api/designs/user/:userId` - Get user's designs
-
-### FastAPI AI Service (Port 8000)
-
-#### AI Generation
-- `POST /api/ai/generate` - Generate design from prompt
-- `POST /api/ai/enhance` - Enhance existing design
-- `POST /api/ai/suggest-colors` - AI color recommendations
-- `POST /api/ai/suggest-layout` - AI layout suggestions
-
-## Database Schema
-
-### Design Collection
-```json
-{
-  "_id": "ObjectId",
-  "userId": "string",
-  "title": "string",
-  "prompt": "string",
-  "designData": {
-    "headline": "string",
-    "elements": [
-      {
-        "id": "number",
-        "type": "square|circle|text",
-        "x": "number",
-        "y": "number",
-        "width": "number",
-        "height": "number",
-        "color": "string",
-        "text": "string?"
-      }
-    ],
-    "zoom": "number",
-    "canvasWidth": "number",
-    "canvasHeight": "number",
-    "colorPalette": ["string"],
-    "premium": "boolean",
-    "price": "string?"
-  },
-  "thumbnail": "string",
-  "tags": ["string"],
-  "createdAt": "Date",
-  "updatedAt": "Date"
-}
-```
-
-## Implementation Steps
-
-1. ✅ Setup MongoDB locally
-2. ✅ Create Express backend with Mongoose
-3. ✅ Create FastAPI AI service
-4. ✅ Integrate Gemini API for design generation
-5. ✅ Update React frontend to use APIs
-6. ✅ Add save/load functionality
-7. ✅ Add AI prompt interface
-8. ✅ Test end-to-end flow
-
-## Environment Variables
-
-### Backend (.env)
-```
-MONGODB_URI=mongodb://localhost:27017/cribble
-PORT=4000
-AI_SERVICE_URL=http://localhost:8000
-```
-
-### AI Service (.env)
-```
-GEMINI_API_KEY=your_api_key_here
-MONGODB_URI=mongodb://localhost:27017/cribble
-PORT=8000
-```
-
-## Development Commands
-
-```bash
-# Start MongoDB
-mongod
-
-# Start Express Backend
-cd backend
-npm run dev
-
-# Start FastAPI AI Service
-cd ai-service
-uvicorn main:app --reload --port 8000
-
-# Start React Frontend
-npm run dev
-```
+### 4. Web3 & Freedom of Choice (`contracts/` + `src/features/blockchain/`)
+- **CribbleSubscription.sol**: Decentralized subscription tiers (Free, Pro, Enterprise).
+- **CribbleNFT.sol**: Mint designs as NFTs with content verification hashes and marketplace royalties.
+- **CribbleDAO.sol**: Community governance + decentralized plugin/preset customization registry.
