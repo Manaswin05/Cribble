@@ -44,9 +44,9 @@ export function PropertiesPanel() {
   // ── 1. No Selection → Artboard / Canvas Properties ──────────────────
   if (selectedElements.length === 0) {
     return (
-      <div className="w-[var(--spacing-panel)] h-full bg-white border-l border-surface-200 flex flex-col overflow-y-auto shrink-0">
-        <div className="p-4 border-b border-surface-100 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-surface-900 flex items-center gap-2">
+      <div className="w-[var(--spacing-panel)] h-full bg-white dark:bg-surface-900 text-surface-900 dark:text-white border-l border-surface-200 dark:border-white/10 flex flex-col overflow-y-auto shrink-0 transition-colors">
+        <div className="p-4 border-b border-surface-100 dark:border-white/10 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-surface-900 dark:text-white flex items-center gap-2">
             <LayoutTemplate className="w-4 h-4 text-brand-500" />
             Canvas Artboard
           </h3>
@@ -98,7 +98,9 @@ export function PropertiesPanel() {
             <button
               onClick={toggleGrid}
               className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
-                showGrid ? 'bg-brand-50 border-brand-200 text-brand-700' : 'bg-surface-50 border-surface-200 text-surface-800/70 hover:bg-surface-100'
+                showGrid
+                  ? 'bg-brand-50 dark:bg-brand-500/20 border-brand-200 dark:border-brand-400/50 text-brand-700 dark:text-brand-200'
+                  : 'bg-surface-50 dark:bg-white/5 border-surface-200 dark:border-white/10 text-surface-800/70 dark:text-white/70 hover:bg-surface-100 dark:hover:bg-white/10'
               }`}
             >
               <span className="flex items-center gap-2"><Grid3X3 className="w-3.5 h-3.5" /> Show Pixel Grid ({gridSize}px)</span>
@@ -107,7 +109,9 @@ export function PropertiesPanel() {
             <button
               onClick={toggleSnap}
               className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
-                snapToGrid ? 'bg-brand-50 border-brand-200 text-brand-700' : 'bg-surface-50 border-surface-200 text-surface-800/70 hover:bg-surface-100'
+                snapToGrid
+                  ? 'bg-brand-50 dark:bg-brand-500/20 border-brand-200 dark:border-brand-400/50 text-brand-700 dark:text-brand-200'
+                  : 'bg-surface-50 dark:bg-white/5 border-surface-200 dark:border-white/10 text-surface-800/70 dark:text-white/70 hover:bg-surface-100 dark:hover:bg-white/10'
               }`}
             >
               <span className="flex items-center gap-2"><Magnet className="w-3.5 h-3.5" /> Snap to Grid</span>
@@ -116,8 +120,8 @@ export function PropertiesPanel() {
           </div>
         </Section>
 
-        <div className="p-4 mt-auto border-t border-surface-100 space-y-2">
-          <div className="p-3 rounded-xl bg-surface-50 border border-surface-200/60 text-xs text-surface-800/60 flex items-start gap-2">
+        <div className="p-4 mt-auto border-t border-surface-100 dark:border-white/10 space-y-2">
+          <div className="p-3 rounded-xl bg-surface-50 dark:bg-white/5 border border-surface-200/60 dark:border-white/10 text-xs text-surface-800/60 dark:text-white/60 flex items-start gap-2">
             <BoxSelect className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
             <span>Click any component on the canvas to inspect & customize color, transparency, border-radius, position, and shadows.</span>
           </div>
@@ -229,10 +233,10 @@ export function PropertiesPanel() {
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 16 }}
         transition={{ duration: 0.18 }}
-        className="w-[var(--spacing-panel)] h-full bg-white border-l border-surface-200 flex flex-col overflow-y-auto shrink-0"
+        className="w-[var(--spacing-panel)] h-full bg-white dark:bg-surface-900 text-surface-900 dark:text-white border-l border-surface-200 dark:border-white/10 flex flex-col overflow-y-auto shrink-0 transition-colors"
       >
         {/* ── Header ── */}
-        <div className="p-4 border-b border-surface-100 flex items-center justify-between gap-2">
+        <div className="p-4 border-b border-surface-100 dark:border-white/10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="text-brand-500 shrink-0">{typeIcons[selectedElement.type] || <Square className="w-4 h-4" />}</span>
             <input
@@ -289,12 +293,12 @@ export function PropertiesPanel() {
         {/* ── Align on Canvas ── */}
         <Section title="Align to Artboard" icon={<AlignCenter className="w-3.5 h-3.5" />}>
           <div className="grid grid-cols-6 gap-1">
-            <button onClick={() => alignSelected('left')} title="Align Left" className="h-7 rounded bg-surface-100 hover:bg-brand-50 hover:text-brand-600 flex items-center justify-center"><AlignStartVertical className="w-3.5 h-3.5" /></button>
-            <button onClick={() => alignSelected('center')} title="Center Horizontally" className="h-7 rounded bg-surface-100 hover:bg-brand-50 hover:text-brand-600 flex items-center justify-center"><AlignHorizontalJustifyCenter className="w-3.5 h-3.5" /></button>
-            <button onClick={() => alignSelected('right')} title="Align Right" className="h-7 rounded bg-surface-100 hover:bg-brand-50 hover:text-brand-600 flex items-center justify-center"><AlignEndVertical className="w-3.5 h-3.5" /></button>
-            <button onClick={() => alignSelected('top')} title="Align Top" className="h-7 rounded bg-surface-100 hover:bg-brand-50 hover:text-brand-600 flex items-center justify-center"><AlignStartHorizontal className="w-3.5 h-3.5" /></button>
-            <button onClick={() => alignSelected('middle')} title="Center Vertically" className="h-7 rounded bg-surface-100 hover:bg-brand-50 hover:text-brand-600 flex items-center justify-center"><AlignVerticalJustifyCenter className="w-3.5 h-3.5" /></button>
-            <button onClick={() => alignSelected('bottom')} title="Align Bottom" className="h-7 rounded bg-surface-100 hover:bg-brand-50 hover:text-brand-600 flex items-center justify-center"><AlignEndHorizontal className="w-3.5 h-3.5" /></button>
+            <button onClick={() => alignSelected('left')} title="Align Left" className="h-7 rounded bg-surface-100 dark:bg-white/10 hover:bg-brand-50 dark:hover:bg-brand-500/25 hover:text-brand-600 dark:hover:text-brand-300 flex items-center justify-center"><AlignStartVertical className="w-3.5 h-3.5" /></button>
+            <button onClick={() => alignSelected('center')} title="Center Horizontally" className="h-7 rounded bg-surface-100 dark:bg-white/10 hover:bg-brand-50 dark:hover:bg-brand-500/25 hover:text-brand-600 dark:hover:text-brand-300 flex items-center justify-center"><AlignHorizontalJustifyCenter className="w-3.5 h-3.5" /></button>
+            <button onClick={() => alignSelected('right')} title="Align Right" className="h-7 rounded bg-surface-100 dark:bg-white/10 hover:bg-brand-50 dark:hover:bg-brand-500/25 hover:text-brand-600 dark:hover:text-brand-300 flex items-center justify-center"><AlignEndVertical className="w-3.5 h-3.5" /></button>
+            <button onClick={() => alignSelected('top')} title="Align Top" className="h-7 rounded bg-surface-100 dark:bg-white/10 hover:bg-brand-50 dark:hover:bg-brand-500/25 hover:text-brand-600 dark:hover:text-brand-300 flex items-center justify-center"><AlignStartHorizontal className="w-3.5 h-3.5" /></button>
+            <button onClick={() => alignSelected('middle')} title="Center Vertically" className="h-7 rounded bg-surface-100 dark:bg-white/10 hover:bg-brand-50 dark:hover:bg-brand-500/25 hover:text-brand-600 dark:hover:text-brand-300 flex items-center justify-center"><AlignVerticalJustifyCenter className="w-3.5 h-3.5" /></button>
+            <button onClick={() => alignSelected('bottom')} title="Align Bottom" className="h-7 rounded bg-surface-100 dark:bg-white/10 hover:bg-brand-50 dark:hover:bg-brand-500/25 hover:text-brand-600 dark:hover:text-brand-300 flex items-center justify-center"><AlignEndHorizontal className="w-3.5 h-3.5" /></button>
           </div>
         </Section>
 

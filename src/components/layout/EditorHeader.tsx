@@ -18,6 +18,7 @@ import { blockchainService } from '@/services/blockchain-service';
 import type { EditorMode } from '@/types';
 import { toast } from 'sonner';
 import { ShortcutsModal } from './ShortcutsModal';
+import { UserMenu } from './UserMenu';
 
 const MODE_BADGE: Record<EditorMode, { label: string; icon: React.ReactNode }> = {
   canvas: { label: 'Design Canvas', icon: <Palette className="w-3.5 h-3.5 text-brand-300" /> },
@@ -242,6 +243,10 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
             <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Export</span>
           </Button>
+
+          <div className="pl-1 border-l border-white/10">
+            <UserMenu compact />
+          </div>
         </div>
       </header>
 

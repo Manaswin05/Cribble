@@ -9,6 +9,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Environment, MeshTransmissionMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import { ParticleField } from './ParticleField';
+import { useResolvedTheme } from '@/components/layout/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 function CreativeSculpture() {
@@ -80,11 +81,15 @@ interface HeroSceneProps {
 }
 
 export function HeroScene({ className }: HeroSceneProps) {
+  const theme = useResolvedTheme();
+  const isLight = theme === 'light';
+  const bgHex = isLight ? '#F4F5FB' : '#0B0D14';
+
   return (
     <div className={cn('three-canvas pointer-events-none select-none', className)}>
       <Suspense
         fallback={
-          <div className="w-full h-full bg-gradient-to-br from-[#0F1117] via-[#17132B] to-[#0B0B12]" />
+          <div className="w-full h-full bg-gradient-to-br from-slate-100 via-brand-50 to-white dark:from-[#0F1117] dark:via-[#17132B] dark:to-[#0B0B12]" />
         }
       >
         <Canvas
@@ -92,15 +97,15 @@ export function HeroScene({ className }: HeroSceneProps) {
           dpr={[1, 1.75]}
           gl={{ antialias: true, alpha: true }}
         >
-          <color attach="background" args={['#0B0D14']} />
-          <fog attach="fog" args={['#0B0D14', 8, 22]} />
-          <ambientLight intensity={0.65} />
+          <color attach="background" args={[bgHex]} />
+          <fog attach="fog" args={[bgHex, 8, 22]} />
+          <ambientLight intensity={isLight ? 1.1 : 0.65} />
           <directionalLight position={[5, 6, 5]} intensity={1.8} color="#ffffff" />
           <pointLight position={[-4, -3, 3]} intensity={1.4} color="#6C5CE7" />
           <pointLight position={[4, 3, 2]} intensity={1.2} color="#00CEC9" />
           <Environment preset="city" />
           <CreativeSculpture />
-          <ParticleField count={420} color="#A29BFE" size={0.04} />
+          <ParticleField count={420} color={isLight ? '#6C5CE7' : '#A29BFE'} size={0.04} />
         </Canvas>
       </Suspense>
     </div>
