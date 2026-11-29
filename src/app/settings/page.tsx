@@ -1,41 +1,63 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Settings Page — General, Workspace & HCI Controls
-   (Extended in PR 3 with AI BYOK, Blockchain & Freedom Customizer)
+   Settings Page — General, AI Providers (BYOK), Blockchain & Web3,
+   Decentralization Customizer (Freedom of Choice), and HCI Controls
    ═══════════════════════════════════════════════════════════════════ */
 'use client';
 
 import React, { useState } from 'react';
-import { Sliders, ShieldCheck, Info, RotateCcw } from 'lucide-react';
+import { Sliders, ShieldCheck, Info, RotateCcw, Sparkles, Blocks, Wallet } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Button, Input, Select, Tabs } from '@/components/ui';
 import { useSettingsStore } from '@/stores/settings-store';
+import { AIProviderSetup } from '@/features/ai/AIProviderSetup';
+import { WalletConnect } from '@/features/blockchain/WalletConnect';
+import { SubscriptionPanel } from '@/features/blockchain/SubscriptionPanel';
+import { DAOGovernancePanel } from '@/features/blockchain/DAOGovernancePanel';
+import { DecentralizationCustomizer } from '@/features/customization/DecentralizationCustomizer';
 import { APP_VERSION } from '@/lib/constants';
 import { toast } from 'sonner';
 
 export default function SettingsPage() {
   const settings = useSettingsStore();
-  const [activeTab, setActiveTab] = useState('general');
+  const [activeTab, setActiveTab] = useState('ai');
 
   return (
     <div className="min-h-screen bg-[#0B0D14] text-white flex flex-col">
       <Header />
 
-      <main className="max-w-5xl w-full mx-auto px-6 sm:px-8 py-10 space-y-6">
+      <main className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-10 space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold">Studio Settings</h1>
-          <p className="text-sm text-white/60 mt-1">Configure workspace preferences, HCI safeguards, and editor defaults.</p>
+          <h1 className="text-3xl font-extrabold">Studio Settings & Freedom Hub</h1>
+          <p className="text-sm text-white/60 mt-1">
+            Add your own AI keys, connect Web3 wallets & smart contracts, and customize every internal backend or workspace module.
+          </p>
         </div>
 
         <Tabs
           active={activeTab}
           onChange={setActiveTab}
-          className="bg-surface-900 border border-white/10 w-fit"
+          className="bg-surface-900 border border-white/10 w-fit flex-wrap"
           tabs={[
-            { id: 'general', label: 'General & Workspace', icon: <Sliders className="w-4 h-4" /> },
-            { id: 'hci', label: 'HCI & Usability', icon: <ShieldCheck className="w-4 h-4" /> },
+            { id: 'ai', label: 'AI Providers (BYOK)', icon: <Sparkles className="w-4 h-4" /> },
+            { id: 'blockchain', label: 'Blockchain & Web3', icon: <Wallet className="w-4 h-4" /> },
+            { id: 'decentralize', label: 'Freedom Customizer', icon: <Blocks className="w-4 h-4" /> },
+            { id: 'general', label: 'Workspace', icon: <Sliders className="w-4 h-4" /> },
+            { id: 'hci', label: '8 HCI Rules', icon: <ShieldCheck className="w-4 h-4" /> },
             { id: 'about', label: 'About', icon: <Info className="w-4 h-4" /> },
           ]}
         />
+
+        {activeTab === 'ai' && <AIProviderSetup />}
+
+        {activeTab === 'blockchain' && (
+          <div className="space-y-6">
+            <WalletConnect />
+            <SubscriptionPanel />
+            <DAOGovernancePanel />
+          </div>
+        )}
+
+        {activeTab === 'decentralize' && <DecentralizationCustomizer />}
 
         {activeTab === 'general' && (
           <div className="p-6 rounded-2xl bg-surface-900 border border-white/10 space-y-5 text-surface-900">
