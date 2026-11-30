@@ -1,8 +1,44 @@
+# dependencies
 node_modules/
+server/node_modules/
+.pnp
+.pnp.js
+
+# testing
+coverage/
+
+# next.js
+.next/
+out/
+
+# production
 build/
 dist/
-coverage/
+
+# misc
 .DS_Store
-*.log
-.env*
-!.env.example
+*.pem
+.env
+.env.local
+.env.*.local
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ai-service/.env
+
+# blockchain
+contracts/artifacts/
+contracts/cache/
