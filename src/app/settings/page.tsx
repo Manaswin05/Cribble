@@ -1,13 +1,21 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Settings Page — Light/Dark Theme, General, Workspace & HCI Controls
+   Settings Page — Light/Dark Theme, General, AI Providers (BYOK),
+   Blockchain & Web3, Decentralization Customizer, and HCI Controls
    ═══════════════════════════════════════════════════════════════════ */
 'use client';
 
 import React, { useState } from 'react';
-import { Sliders, ShieldCheck, Info, RotateCcw, Sun, Moon, Monitor } from 'lucide-react';
+import {
+  Sliders, ShieldCheck, Info, RotateCcw, Sparkles, Blocks, Wallet, Sun, Moon, Monitor
+} from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Button, Input, Tabs } from '@/components/ui';
 import { useSettingsStore } from '@/stores/settings-store';
+import { AIProviderSetup } from '@/features/ai/AIProviderSetup';
+import { WalletConnect } from '@/features/blockchain/WalletConnect';
+import { SubscriptionPanel } from '@/features/blockchain/SubscriptionPanel';
+import { DAOGovernancePanel } from '@/features/blockchain/DAOGovernancePanel';
+import { DecentralizationCustomizer } from '@/features/customization/DecentralizationCustomizer';
 import { APP_VERSION } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -26,18 +34,23 @@ export default function SettingsPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B0D14] text-slate-900 dark:text-white flex flex-col transition-colors">
       <Header />
 
-      <main className="max-w-5xl w-full mx-auto px-6 sm:px-8 py-10 space-y-6">
+      <main className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-10 space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold">Studio Settings</h1>
-          <p className="text-sm text-slate-600 dark:text-white/60 mt-1">Switch Light/Dark theme, configure workspace preferences, and review HCI safeguards.</p>
+          <h1 className="text-3xl font-extrabold">Studio Settings & Freedom Hub</h1>
+          <p className="text-sm text-slate-600 dark:text-white/60 mt-1">
+            Switch between Light & Dark mode, configure your own AI keys, connect Web3 wallets, and customize internal modules.
+          </p>
         </div>
 
         <Tabs
           active={activeTab}
           onChange={setActiveTab}
-          className="w-fit"
+          className="w-fit flex-wrap"
           tabs={[
             { id: 'general', label: 'Appearance & Workspace', icon: <Sliders className="w-4 h-4" /> },
+            { id: 'ai', label: 'AI Providers (BYOK)', icon: <Sparkles className="w-4 h-4" /> },
+            { id: 'blockchain', label: 'Blockchain & Web3', icon: <Wallet className="w-4 h-4" /> },
+            { id: 'decentralize', label: 'Freedom Customizer', icon: <Blocks className="w-4 h-4" /> },
             { id: 'hci', label: '8 HCI Rules', icon: <ShieldCheck className="w-4 h-4" /> },
             { id: 'about', label: 'About', icon: <Info className="w-4 h-4" /> },
           ]}
@@ -45,6 +58,7 @@ export default function SettingsPage() {
 
         {activeTab === 'general' && (
           <div className="p-6 rounded-2xl bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 space-y-6 shadow-sm">
+            {/* Visual Theme Switcher Cards */}
             <div className="space-y-3">
               <h2 className="text-sm font-bold">Interface Theme (Light / Dark Mode)</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -128,6 +142,18 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
+
+        {activeTab === 'ai' && <AIProviderSetup />}
+
+        {activeTab === 'blockchain' && (
+          <div className="space-y-6">
+            <WalletConnect />
+            <SubscriptionPanel />
+            <DAOGovernancePanel />
+          </div>
+        )}
+
+        {activeTab === 'decentralize' && <DecentralizationCustomizer />}
 
         {activeTab === 'hci' && (
           <div className="p-6 rounded-2xl bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 space-y-3 shadow-sm">
