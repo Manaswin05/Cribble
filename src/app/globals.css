@@ -2,173 +2,197 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════════════════════════
-   Cribble 2.0 — Global Styles & Design Tokens
+   Cribble 2.0 — Material 3 Dark Workstation Design Tokens
    ═══════════════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ── Brand Colors ── */
-  --color-brand-50: #F3EEFF;
-  --color-brand-100: #E0D1FF;
-  --color-brand-200: #C4A8FF;
-  --color-brand-300: #A87EFF;
-  --color-brand-400: #8B5CF6;
-  --color-brand-500: #6C5CE7;
-  --color-brand-600: #5B3FD9;
-  --color-brand-700: #4A2FC7;
-  --color-brand-800: #3A20B0;
-  --color-brand-900: #2A1590;
+  --color-primary: #84AAFF;
+  --color-on-primary: #001944;
+  --color-primary-container: #538DFF;
+  --color-on-primary-container: #001944;
+  --color-secondary: #FF8B70;
+  --color-on-secondary: #3D0600;
+  --color-secondary-container: #F36242;
+  --color-on-secondary-container: #2A2A2A;
+  --color-tertiary: #FFB77B;
+  --color-on-tertiary: #4D2700;
+  --color-tertiary-container: #D97804;
+  --color-on-tertiary-container: #401F00;
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+  --color-background: #111319;
+  --color-on-background: #E2E2EB;
+  --color-surface: #111319;
+  --color-surface-dim: #111319;
+  --color-surface-bright: #373940;
+  --color-surface-container-lowest: #0C0E14;
+  --color-surface-container-low: #191B22;
+  --color-surface-container: #1E1F26;
+  --color-surface-container-high: #282A30;
+  --color-surface-container-highest: #33343B;
+  --color-on-surface: #E2E2EB;
+  --color-surface-variant: #424753;
+  --color-on-surface-variant: #C2C6D6;
+  --color-outline: #8C909F;
+  --color-outline-variant: #424753;
+  --color-inverse-surface: #E2E2EB;
+  --color-inverse-on-surface: #2E3037;
+  --color-inverse-primary: #0059C8;
 
-  /* ── Surface Colors ── */
-  --color-surface-0: #FFFFFF;
-  --color-surface-50: #FAFAFA;
-  --color-surface-100: #F4F4F5;
-  --color-surface-200: #E4E4E7;
-  --color-surface-300: #D4D4D8;
-  --color-surface-800: #1E1E2E;
-  --color-surface-900: #15151F;
-  --color-surface-950: #0B0B12;
+  /* Legacy aliases for existing sub-components if referenced */
+  --color-brand-400: #84AAFF;
+  --color-brand-500: #538DFF;
+  --color-surface-800: #1E1F26;
+  --color-surface-900: #191B22;
+  --color-surface-950: #0C0E14;
 
-  /* ── Semantic ── */
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #3B82F6;
+  --font-display: "Syne", sans-serif;
+  --font-headline: "Syne", sans-serif;
+  --font-title: "Public Sans", sans-serif;
+  --font-body: "Public Sans", sans-serif;
+  --font-label: "Public Sans", sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* ── Typography ── */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 32px;
+  --spacing-page-margin: 16px;
 
-  /* ── Spacing ── */
-  --spacing-editor-toolbar: 48px;
-  --spacing-sidebar: 280px;
-  --spacing-panel: 320px;
+  --radius-sm: 2px;
+  --radius-DEFAULT: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
 
-  /* ── Transitions ── */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 42px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
 
-  /* ── Z-Index ── */
-  --z-canvas: 1;
-  --z-panel: 10;
-  --z-toolbar: 20;
-  --z-modal: 50;
-  --z-toast: 100;
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 30px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.1px;
+  --text-headline-md--font-weight: 700;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-title-sm: 13px;
+  --text-title-sm--line-height: 18px;
+  --text-title-sm--letter-spacing: 0px;
+  --text-title-sm--font-weight: 600;
+
+  --text-body-md: 13px;
+  --text-body-md--line-height: 18px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 12px;
+  --text-label-lg--line-height: 16px;
+  --text-label-lg--letter-spacing: 0.2px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 11px;
+  --text-label-md--line-height: 14px;
+  --text-label-md--letter-spacing: 0.3px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 10px;
+  --text-label-sm--line-height: 12px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-md: 12px;
+  --text-mono-md--line-height: 16px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 500;
+
+  --text-mono-sm: 11px;
+  --text-mono-sm--line-height: 14px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 400;
+
+  --transition-duration-state-change: 80ms;
+  --transition-duration-surface-enter: 200ms;
+  --transition-duration-surface-exit: 140ms;
 }
 
-/* ── Base ── */
 * {
   box-sizing: border-box;
 }
 
 html {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   margin: 0;
-  background: var(--color-surface-50);
-  color: var(--color-surface-900);
-  overflow-x: hidden;
-  overflow-y: auto;
+  background: #111319;
+  color: #E2E2EB;
 }
 
-/* ── Selection ── */
-::selection {
-  background: var(--color-brand-200);
-  color: var(--color-brand-900);
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
-/* ── Scrollbar ── */
+/* Custom sleek dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0C0E14;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-surface-300);
+  background: #33343B;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-surface-800);
+  background: #424753;
 }
 
-/* ── Focus Ring ── */
-*:focus-visible {
-  outline: 2px solid var(--color-brand-400);
-  outline-offset: 2px;
-}
-
-/* ── Canvas Checkerboard ── */
+/* Canvas Checkerboard */
 .canvas-checkerboard {
   background-image:
-    linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
-    linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
-    linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+    linear-gradient(45deg, #1E1F26 25%, transparent 25%),
+    linear-gradient(-45deg, #1E1F26 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1E1F26 75%),
+    linear-gradient(-45deg, transparent 75%, #1E1F26 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-}
-
-/* ── Editor Grid ── */
-.editor-grid {
-  background-image:
-    linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* ── Drag Handle Cursor ── */
-.cursor-grab { cursor: grab; }
-.cursor-grab:active { cursor: grabbing; }
-
-/* ── Timeline Track ── */
-.timeline-track {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 99px,
-    rgba(0,0,0,0.05) 99px,
-    rgba(0,0,0,0.05) 100px
-  );
-}
-
-/* ── Waveform Container ── */
-.waveform-container wave {
-  overflow: hidden !important;
-}
-
-/* ── Three.js Canvas ── */
-.three-canvas canvas {
-  display: block;
-  outline: none;
-}
-
-/* ── Animations ── */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes pulse-ring {
-  0% { transform: scale(0.8); opacity: 1; }
-  100% { transform: scale(2); opacity: 0; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
 }

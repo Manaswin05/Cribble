@@ -19,5 +19,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "server", "ai-service", "contracts"]
+  "exclude": ["node_modules", "server", "ai-service", "contracts", "untitled"]
 }
