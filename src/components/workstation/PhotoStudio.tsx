@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PhotoPipelineState } from './types';
 import { createProceduralPavilionDataUrl } from './media-utils';
+import { DimensionSelector } from './DimensionSelector';
+import { DimensionPreset } from './dimensions';
 
 interface PhotoStudioProps {
   state: PhotoPipelineState;
@@ -39,7 +41,9 @@ export async function exportPhotoToPng(state: PhotoPipelineState): Promise<Blob 
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       const targetRatio =
-        state.aspect === '16:9'
+        state.targetWidth && state.targetHeight
+          ? state.targetWidth / state.targetHeight
+          : state.aspect === '16:9'
           ? 16 / 9
           : state.aspect === '4:3'
           ? 4 / 3
@@ -47,7 +51,7 @@ export async function exportPhotoToPng(state: PhotoPipelineState): Promise<Blob 
           ? 1
           : 9 / 16;
 
-      const outW = state.aspect === '9:16' ? 1080 : 1920;
+      const outW = targetRatio < 1 ? 1080 : 1920;
       const outH = Math.round(outW / targetRatio);
 
       const canvas = document.createElement('canvas');
@@ -398,25 +402,55 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({ state, setState, onRes
         onPointerUp={handleViewportPointerUp}
       >
         {/* Top Aspect & Comparison Bar */}
-        <div className="flex items-center justify-between gap-gutter-md">
-          <div className="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-low border border-outline-variant">
-            <span className="font-label text-label-md text-on-surface-variant px-gutter-xs">
-              Aspect:
-            </span>
-            {(['16:9', '4:3', '1:1', '9:16'] as const).map((ratio) => (
-              <button
-                key={ratio}
-                type="button"
-                onClick={() => setState((p) => ({ ...p, aspect: ratio }))}
-                className={`px-gutter-sm py-0.5 rounded-sm font-mono text-mono-sm cursor-pointer transition-colors ${
-                  state.aspect === ratio
-                    ? 'bg-primary text-on-primary'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {ratio}
-              </button>
-            ))}
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md z-20">
+          <div className="flex items-center gap-gutter-sm">
+            <DimensionSelector
+              currentLabel={state.dimensionLabel || state.aspect}
+              width={state.targetWidth || 1920}
+              height={state.targetHeight || 1080}
+              allowedCategories={['print', 'social']}
+              onSelect={(preset: DimensionPreset) =>
+                setState((p) => ({
+                  ...p,
+                  aspect: preset.label,
+                  dimensionLabel: preset.label,
+                  targetWidth: preset.width,
+                  targetHeight: preset.height,
+                }))
+              }
+            />
+            <div className="hidden xl:inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-low border border-outline-variant">
+              {(
+                [
+                  { label: '16:9', w: 1920, h: 1080 },
+                  { label: 'A4', w: 2480, h: 3508 },
+                  { label: 'B5', w: 2079, h: 2953 },
+                  { label: '1:1', w: 1080, h: 1080 },
+                  { label: '9:16', w: 1080, h: 1920 },
+                ] as const
+              ).map((ratio) => (
+                <button
+                  key={ratio.label}
+                  type="button"
+                  onClick={() =>
+                    setState((p) => ({
+                      ...p,
+                      aspect: ratio.label,
+                      dimensionLabel: ratio.label,
+                      targetWidth: ratio.w,
+                      targetHeight: ratio.h,
+                    }))
+                  }
+                  className={`px-gutter-sm py-0.5 rounded-sm font-mono text-mono-sm cursor-pointer transition-colors ${
+                    state.aspect === ratio.label
+                      ? 'bg-primary text-on-primary'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {ratio.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center gap-gutter-sm">
@@ -455,7 +489,10 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({ state, setState, onRes
         <div
           ref={viewportRef}
           onPointerDown={handleViewportPointerDown}
-          className={`relative mx-auto my-auto w-full ${aspectClass} max-h-[68vh] rounded bg-surface-container border border-outline-variant overflow-hidden select-none ${
+          style={{
+            aspectRatio: `${state.targetWidth || 1920} / ${state.targetHeight || 1080}`,
+          }}
+          className={`relative mx-auto my-auto max-w-full max-h-[66vh] rounded bg-surface-container border border-outline-variant overflow-hidden select-none ${
             state.brushActive ? 'cursor-crosshair' : ''
           }`}
         >

@@ -1,16 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { StudioId } from './types';
 
 interface TopCommandBarProps {
   activeStudio: StudioId;
   onSelectStudio: (studio: StudioId) => void;
-  onOpenAiCrew: () => void;
+  onOpenCreateModal: () => void;
+  onOpenPreview: () => void;
   onPrimaryAction: () => void;
-  walletAddress: string;
-  walletConnected: boolean;
-  onToggleWallet: () => void;
   designSaved: boolean;
   photoFileName?: string;
   isExporting?: boolean;
@@ -18,8 +16,20 @@ interface TopCommandBarProps {
 
 const STUDIO_META: Record<
   StudioId,
-  { fileName?: string; badge?: string; badgeTone?: 'primary' | 'secondary'; subtitle?: string; primaryLabel: string; primaryIcon: string }
+  {
+    fileName?: string;
+    badge?: string;
+    badgeTone?: 'primary' | 'secondary';
+    subtitle?: string;
+    primaryLabel: string;
+    primaryIcon: string;
+  }
 > = {
+  home: {
+    subtitle: 'Creative Workstation',
+    primaryLabel: 'Create a design',
+    primaryIcon: 'add',
+  },
   design: {
     fileName: 'Q4_Launch_Deck.crb',
     badge: 'Saved',
@@ -58,26 +68,14 @@ const STUDIO_META: Record<
 export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   activeStudio,
   onSelectStudio,
-  onOpenAiCrew,
+  onOpenCreateModal,
+  onOpenPreview,
   onPrimaryAction,
-  walletAddress,
-  walletConnected,
-  onToggleWallet,
   designSaved,
   photoFileName,
   isExporting,
 }) => {
-  const [copiedWallet, setCopiedWallet] = useState(false);
   const meta = STUDIO_META[activeStudio];
-
-  const handleWalletClick = () => {
-    onToggleWallet();
-    if (navigator.clipboard && walletConnected) {
-      navigator.clipboard.writeText('0x71C98B4F22A19E08D4C2119A4').catch(() => {});
-      setCopiedWallet(true);
-      setTimeout(() => setCopiedWallet(false), 1500);
-    }
-  };
 
   const tabs: Array<{ id: StudioId; label: string; icon: string }> = [
     { id: 'design', label: 'Design', icon: 'polyline' },
@@ -88,14 +86,15 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
 
   const displayBadge = activeStudio === 'design' ? (designSaved ? 'Saved' : 'Edited') : meta.badge;
   const displayFileName = activeStudio === 'photo' && photoFileName ? photoFileName : meta.fileName;
+  const showPreview = activeStudio !== 'home' && activeStudio !== 'settings';
 
   return (
-    <header className="h-[52px] shrink-0 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md z-30">
+    <header className="h-[52px] shrink-0 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md z-30 print:hidden">
       {/* Left Brand & Active File */}
       <div className="flex items-center gap-gutter-md min-w-0">
         <button
           type="button"
-          onClick={() => onSelectStudio('design')}
+          onClick={() => onSelectStudio('home')}
           className="flex items-center gap-gutter-sm shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
         >
           <div className="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center">
@@ -132,70 +131,72 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
         )}
       </div>
 
-      {/* Center Studio Switcher */}
-      <nav aria-label="Creative Studios" className="shrink-0">
-        <div
-          role="tablist"
-          aria-label="Creative Studios"
-          className="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant"
-        >
-          {tabs.map((tab) => {
-            const isSelected = activeStudio === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => onSelectStudio(tab.id)}
-                className={`inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change cursor-pointer ${
-                  isSelected
-                    ? 'bg-primary text-on-primary'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  {tab.icon}
-                </span>
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Center Studio Switcher (shown when inside a studio; Home uses left rail) */}
+      {activeStudio !== 'home' ? (
+        <nav aria-label="Creative Studios" className="shrink-0">
+          <div
+            role="tablist"
+            aria-label="Creative Studios"
+            className="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant"
+          >
+            <button
+              type="button"
+              onClick={() => onSelectStudio('home')}
+              title="Back to Home"
+              className="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                home
+              </span>
+            </button>
+            {tabs.map((tab) => {
+              const isSelected = activeStudio === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => onSelectStudio(tab.id)}
+                  className={`inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change cursor-pointer ${
+                    isSelected
+                      ? 'bg-primary text-on-primary'
+                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    {tab.icon}
+                  </span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      ) : (
+        <div />
+      )}
 
-      {/* Right Global AI, Web3, Settings & Export */}
+      {/* Right Preview, Settings & Primary Action */}
       <div className="flex items-center gap-gutter-sm shrink-0">
-        <button
-          type="button"
-          onClick={onOpenAiCrew}
-          className="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change hover:border-primary hover:text-primary cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">
-            auto_awesome
-          </span>
-          <span>AI Crew</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleWalletClick}
-          title={walletConnected ? 'Click to toggle or copy address' : 'Connect Web3 Wallet'}
-          className={`hidden sm:inline-flex items-center gap-gutter-xs h-8 px-gutter-sm rounded bg-surface-container-lowest border font-mono text-mono-sm whitespace-nowrap shrink-0 transition-colors duration-state-change cursor-pointer ${
-            walletConnected
-              ? 'border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface'
-              : 'border-secondary/50 text-secondary hover:border-secondary'
-          }`}
-        >
-          <span className={`w-2 h-2 rounded-full ${walletConnected ? 'bg-primary' : 'bg-outline'}`} />
-          <span>{copiedWallet ? 'Copied' : walletConnected ? walletAddress : 'Connect'}</span>
-        </button>
+        {showPreview && (
+          <button
+            type="button"
+            onClick={onOpenPreview}
+            className="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change hover:border-secondary hover:text-secondary cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
+              visibility
+            </span>
+            <span>Preview</span>
+          </button>
+        )}
 
         <button
           type="button"
           aria-label="Settings and Freedom Customizer"
           aria-pressed={activeStudio === 'settings'}
-          onClick={() => onSelectStudio(activeStudio === 'settings' ? 'design' : 'settings')}
+          onClick={() => onSelectStudio(activeStudio === 'settings' ? 'home' : 'settings')}
           className={`inline-flex items-center justify-center w-8 h-8 rounded-sm border transition-colors duration-state-change cursor-pointer shrink-0 ${
             activeStudio === 'settings'
               ? 'bg-primary/15 text-primary border-primary'
@@ -210,7 +211,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
         <button
           type="button"
           disabled={isExporting}
-          onClick={onPrimaryAction}
+          onClick={activeStudio === 'home' ? onOpenCreateModal : onPrimaryAction}
           className="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change hover:bg-primary-container cursor-pointer disabled:opacity-60"
         >
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">

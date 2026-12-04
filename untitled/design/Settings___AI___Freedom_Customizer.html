@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — AI &amp; Freedom Customizer — Cribble 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f8a18885a49dd6f1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#84AAFF',
+        'on-primary': '#001944',
+        'primary-container': '#538DFF',
+        'on-primary-container': '#001944',
+        'secondary': '#FF8B70',
+        'on-secondary': '#3D0600',
+        'secondary-container': '#F36242',
+        'on-secondary-container': '#2A2A2A',
+        'tertiary': '#FFB77B',
+        'on-tertiary': '#4D2700',
+        'tertiary-container': '#D97804',
+        'on-tertiary-container': '#401F00',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111319',
+        'on-background': '#E2E2EB',
+        'surface': '#111319',
+        'surface-dim': '#111319',
+        'surface-bright': '#373940',
+        'surface-container-lowest': '#0C0E14',
+        'surface-container-low': '#191B22',
+        'surface-container': '#1E1F26',
+        'surface-container-high': '#282A30',
+        'surface-container-highest': '#33343B',
+        'on-surface': '#E2E2EB',
+        'surface-variant': '#424753',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424753',
+        'inverse-surface': '#E2E2EB',
+        'inverse-on-surface': '#2E3037',
+        'inverse-primary': '#0059C8',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '80ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Public+Sans:wght@400;500;600&amp;family=Syne:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Shared Top Command Bar -->
+    <header class="h-[52px] shrink-0 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">deployed_code</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Cribble 2.0</span>
+        </div>
+        <span class="text-outline-variant">|</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Settings · AI &amp; Freedom Customizer</span>
+      </div>
+
+      <!-- Studio Switcher -->
+      <nav aria-label="Creative Studios">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Creative Studios" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant">
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">polyline</span>
+              <span data-design-text-token="label-lg">Design</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_filter</span>
+              <span data-design-text-token="label-lg">Photo</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">movie_edit</span>
+              <span data-design-text-token="label-lg">Video</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
+              <span data-design-text-token="label-lg">Audio</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Global AI, Web3, Settings (Active) & Save -->
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:border-primary hover:text-primary">
+          <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg">AI Crew</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-gutter-xs h-8 px-gutter-sm rounded bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          <span data-design-text-token="mono-sm">0x71C...9A4</span>
+        </button>
+        <button data-component-id="button-icon-active" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings Active" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-primary/15 text-primary border border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+        </button>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
+          <span data-design-text-token="label-lg">Save Manifest</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Settings Split Layout -->
+    <div class="flex-1 grid grid-cols-[240px_1fr] min-h-0">
+
+      <!-- Settings Sidebar -->
+      <aside aria-label="Settings Categories" class="bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary/15 text-primary border border-primary/40 font-label text-label-lg text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+          <span>AI Providers (BYOK)</span>
+        </button>
+        <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+          <span>CrewAI 4-Agent Flow</span>
+        </button>
+        <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_lock</span>
+          <span>Freedom Customizer</span>
+        </button>
+        <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg text-left">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">token</span>
+          <span>Smart Contracts</span>
+        </button>
+      </aside>
+
+      <!-- Main Settings Content -->
+      <main class="bg-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-xl overflow-y-auto">
+
+        <!-- Section 1: BYOK AI Providers & CrewAI -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <div>
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">BYOK AI Providers &amp; CrewAI</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Configure your own API keys or local Ollama endpoint, then trigger the 4-agent Python FastAPI pipeline.</p>
+            </div>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_circle</span>
+              <span>Run CrewAI Pipeline</span>
+            </button>
+          </div>
+
+          <!-- 4 Provider Cards -->
+          <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+            <article class="rounded bg-surface-container-low border border-primary p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Google Gemini</h2>
+                <span class="px-gutter-xs py-0.5 rounded-sm bg-primary/15 font-mono text-mono-sm text-primary">ACTIVE</span>
+              </div>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+                AIzaSy••••••••••••8kQ
+              </div>
+              <span class="font-mono text-mono-sm text-outline">gemini-2.5-pro</span>
+            </article>
+
+            <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">OpenAI</h2>
+                <span class="font-mono text-mono-sm text-outline">READY</span>
+              </div>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-outline">
+                sk-proj-•••••••••••
+              </div>
+              <span class="font-mono text-mono-sm text-outline">gpt-4o</span>
+            </article>
+
+            <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Anthropic Claude</h2>
+                <span class="font-mono text-mono-sm text-outline">READY</span>
+              </div>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-outline">
+                sk-ant-••••••••••••
+              </div>
+              <span class="font-mono text-mono-sm text-outline">claude-3-7-sonnet</span>
+            </article>
+
+            <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Local Ollama</h2>
+                <span class="px-gutter-xs py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">LOCAL</span>
+              </div>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+                http://localhost:11434
+              </div>
+              <span class="font-mono text-mono-sm text-outline">llama3.2:latest</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 2: Blockchain & Decentralization Freedom Customizer -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Freedom Customizer &amp; Smart Contracts</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Override RPC endpoints, contract addresses, and decentralized storage backends, or import/export a JSON manifest.</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button type="button" class="px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface hover:border-primary whitespace-nowrap">Import JSON</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline-variant font-label text-label-lg text-primary hover:border-primary whitespace-nowrap">Export Manifest</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-md items-stretch">
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <div>
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">CribbleNFT.sol</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">ERC-721 Creator Minting</p>
+                </div>
+                <span class="font-mono text-mono-sm text-primary">0x71C...9A4</span>
+              </header>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+                RPC: https://polygon-rpc.com
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-outline">IPFS / Pinata</span>
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg">Override</button>
+              </footer>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <div>
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">CribbleSubscription.sol</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">On-Chain Pro Tier</p>
+                </div>
+                <span class="font-mono text-mono-sm text-primary">0x42A...3F1</span>
+              </header>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+                Chain ID: 137 (Polygon)
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-outline">Active Pass</span>
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface">Inspect</button>
+              </footer>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <div>
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">CribbleDAO.sol</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Creator Governance</p>
+                </div>
+                <span class="font-mono text-mono-sm text-secondary">0x98B...1E2</span>
+              </header>
+              <div class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+                Storage: Arweave + IPFS
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-outline">2 Open Proposals</span>
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface">Vote</button>
+              </footer>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Studio — Cribble 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f8a18885a49dd6f1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#84AAFF',
+        'on-primary': '#001944',
+        'primary-container': '#538DFF',
+        'on-primary-container': '#001944',
+        'secondary': '#FF8B70',
+        'on-secondary': '#3D0600',
+        'secondary-container': '#F36242',
+        'on-secondary-container': '#2A2A2A',
+        'tertiary': '#FFB77B',
+        'on-tertiary': '#4D2700',
+        'tertiary-container': '#D97804',
+        'on-tertiary-container': '#401F00',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111319',
+        'on-background': '#E2E2EB',
+        'surface': '#111319',
+        'surface-dim': '#111319',
+        'surface-bright': '#373940',
+        'surface-container-lowest': '#0C0E14',
+        'surface-container-low': '#191B22',
+        'surface-container': '#1E1F26',
+        'surface-container-high': '#282A30',
+        'surface-container-highest': '#33343B',
+        'on-surface': '#E2E2EB',
+        'surface-variant': '#424753',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424753',
+        'inverse-surface': '#E2E2EB',
+        'inverse-on-surface': '#2E3037',
+        'inverse-primary': '#0059C8',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '80ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Public+Sans:wght@400;500;600&amp;family=Syne:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Shared Top Command Bar -->
+    <header class="h-[52px] shrink-0 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">deployed_code</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Cribble 2.0</span>
+        </div>
+        <span class="text-outline-variant">|</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Tokyo_Reel_Cut02.mp4</span>
+          <span class="px-gutter-xs py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-secondary">60 FPS</span>
+        </div>
+      </div>
+
+      <!-- Studio Switcher -->
+      <nav aria-label="Creative Studios">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Creative Studios" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant">
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">polyline</span>
+              <span data-design-text-token="label-lg">Design</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_filter</span>
+              <span data-design-text-token="label-lg">Photo</span>
+            </button>
+            <button role="tab" aria-selected="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">movie_edit</span>
+              <span data-design-text-token="label-lg">Video</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
+              <span data-design-text-token="label-lg">Audio</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Global AI, Web3, Settings & Export -->
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:border-primary hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg">AI Crew</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-gutter-xs h-8 px-gutter-sm rounded bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant hover:border-primary hover:text-on-surface">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          <span data-design-text-token="mono-sm">0x71C...9A4</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings and Freedom Customizer" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+        </button>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">movie</span>
+          <span data-design-text-token="label-lg">Export WebM</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Upper Split: Media Bin + Program Monitor -->
+    <div class="flex-1 grid grid-cols-[248px_1fr] min-h-0">
+
+      <!-- Left Media & Transitions Bin -->
+      <aside aria-label="Media and Transitions" class="bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Media &amp; FX</h2>
+          <button type="button" class="font-label text-label-md text-primary hover:underline">+ Import</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant">
+          <button type="button" class="py-gutter-xs rounded-sm bg-primary/15 text-primary font-label text-label-md">Clips</button>
+          <button type="button" class="py-gutter-xs rounded-sm text-on-surface-variant font-label text-label-md hover:text-on-surface">FX</button>
+          <button type="button" class="py-gutter-xs rounded-sm text-on-surface-variant font-label text-label-md hover:text-on-surface">Text</button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="rounded bg-surface-container border border-primary p-gutter-xs flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrADvBFJjY9vlVo9jxi_1bphqZ3r4lKRG6WOViWjwEZpxINFtbOGkAwNXS8xTndGaoOt5G3VWfadIaqMFW2wGSnmOQiuPxT9clqIZgq_zPmEyDBiRIwhCL4EqxXI5vxwo6a9njZLBV_K59SF1kkvJufiP6rwQwcYRB5eDb63dq4EUHnQ6MsQ0kBvHXk58UuI3eqta0IZHrIYmOEImaOUoRsGlxAjcGUS929ro6Xdk3g_c3_NX9HLeJDy_kt1DA" alt="Tokyo rain clip" class="w-16 h-10 object-cover rounded-sm" data-stitch-original-src="0df51e70d1db25a8===../../images/video_studio_frame.jpg">
+            <div class="min-w-0">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Neon_Rain_01</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">00:14.2</p>
+            </div>
+          </div>
+          <div class="rounded bg-surface-container border border-outline-variant p-gutter-xs flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBW_UWEnFrWFEnTGXKEYTSZpa6pRDhQlEswc-OYW_MjBk_dQa2nzsFbAvEmZlEWG8LA9qsnhdw95oLnI_8ZNq98eyNz27Hv0uANegv2pIDDAPnJSscrcsEJof9wff87McySaHIcRZ7yj3KJzCymg280Doc2du3rcextdbO25pvf-tTsb1wyHTj5zeiSigKEYsFlv71UPXus3nDFglW9ZuL_ZYJuZOvQkWIAj_1F1uRvpBQc1Ep1JCamkK_94RxW" alt="Pavilion B-roll" class="w-16 h-10 object-cover rounded-sm" data-stitch-original-src="f758b0c2354eb673===../../images/photo_studio_subject.jpg">
+            <div class="min-w-0">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pavilion_Pan</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:18.0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Transitions</span>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant font-label text-label-md text-on-surface">Cross Dissolve</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant font-label text-label-md text-on-surface">Whip Pan</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Program Preview Monitor -->
+      <main class="bg-surface-container-lowest p-gutter-lg flex flex-col items-center justify-between gap-gutter-md">
+        <div class="w-full max-w-[760px] flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Program Monitor · 1920 × 1080</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">00:08:14 / 00:42:00</span>
+        </div>
+
+        <div class="relative w-full max-w-[760px] aspect-[16/9] rounded bg-surface-container border border-outline-variant overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrADvBFJjY9vlVo9jxi_1bphqZ3r4lKRG6WOViWjwEZpxINFtbOGkAwNXS8xTndGaoOt5G3VWfadIaqMFW2wGSnmOQiuPxT9clqIZgq_zPmEyDBiRIwhCL4EqxXI5vxwo6a9njZLBV_K59SF1kkvJufiP6rwQwcYRB5eDb63dq4EUHnQ6MsQ0kBvHXk58UuI3eqta0IZHrIYmOEImaOUoRsGlxAjcGUS929ro6Xdk3g_c3_NX9HLeJDy_kt1DA" alt="Video preview frame" class="w-full h-full object-cover" data-stitch-original-src="0df51e70d1db25a8===../../images/video_studio_frame.jpg">
+          <!-- Timed Caption Overlay -->
+          <div class="absolute bottom-6 left-1/2 -translate-x-1/2 px-gutter-lg py-gutter-xs rounded bg-surface-container-lowest/90 border border-outline-variant">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-center">
+              Built for creators, owned on-chain.
+            </p>
+          </div>
+        </div>
+
+        <!-- Transport & Split Controls -->
+        <div class="w-full max-w-[760px] flex items-center justify-between px-gutter-md py-gutter-xs rounded bg-surface-container-low border border-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Step Back" class="w-8 h-8 rounded-sm hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">skip_previous</span>
+            </button>
+            <button type="button" aria-label="Play / Pause" class="w-9 h-9 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+            </button>
+            <button type="button" aria-label="Step Forward" class="w-8 h-8 rounded-sm hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">skip_next</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-secondary/15 text-secondary border border-secondary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_cut</span>
+              <span data-design-text-token="label-lg">Split at Playhead</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">closed_caption</span>
+              <span data-design-text-token="label-lg">+ Caption</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Multi-Track Non-Linear Timeline -->
+    <section aria-label="Multi-Track Timeline" class="h-[260px] shrink-0 bg-surface-container-low border-t border-outline-variant flex flex-col">
+      <!-- Timecode Ruler -->
+      <div class="h-8 border-b border-outline-variant grid grid-cols-[120px_1fr] items-center bg-surface-container">
+        <div class="px-gutter-md font-mono text-mono-sm text-secondary tabular-nums border-r border-outline-variant h-full flex items-center">
+          00:08:14
+        </div>
+        <div class="relative px-gutter-md flex items-center justify-between font-mono text-mono-sm text-outline tabular-nums">
+          <span>00:00</span>
+          <span>00:10</span>
+          <span>00:20</span>
+          <span>00:30</span>
+          <span>00:40</span>
+          <!-- Playhead Needle Cap -->
+          <div class="absolute left-[22%] top-0 bottom-0 w-0.5 bg-secondary z-20"></div>
+        </div>
+      </div>
+
+      <!-- Tracks -->
+      <div class="flex-1 grid grid-rows-3 divide-y divide-outline-variant relative">
+        <!-- Playhead Line Across Tracks -->
+        <div class="absolute left-[calc(120px+(100%-120px)*0.22)] inset-y-0 w-0.5 bg-secondary pointer-events-none z-20"></div>
+
+        <!-- V2 Captions Track -->
+        <div class="grid grid-cols-[120px_1fr] items-center">
+          <div class="px-gutter-md h-full bg-surface-container-low border-r border-outline-variant flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">subtitles</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">V2 Text</span>
+          </div>
+          <div class="px-gutter-md flex items-center gap-gutter-md">
+            <div class="ml-[12%] w-[36%] h-9 rounded-sm bg-secondary/20 border border-secondary px-gutter-sm flex items-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">Caption: &#34;Built for creators...&#34;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- V1 Video Track -->
+        <div class="grid grid-cols-[120px_1fr] items-center">
+          <div class="px-gutter-md h-full bg-surface-container-low border-r border-outline-variant flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">V1 Video</span>
+          </div>
+          <div class="px-gutter-md flex items-center gap-gutter-xs">
+            <div class="w-[34%] h-11 rounded-sm bg-primary/20 border border-primary px-gutter-sm flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Neon_Rain_01.mp4</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">14.2s</span>
+            </div>
+            <!-- Transition Badge -->
+            <div class="w-6 h-6 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shrink-0" title="Cross Dissolve">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">compare_arrows</span>
+            </div>
+            <div class="w-[42%] h-11 rounded-sm bg-surface-container-high border border-outline-variant px-gutter-sm flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pavilion_Pan.mp4</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">18.0s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- A1 Audio Track -->
+        <div class="grid grid-cols-[120px_1fr] items-center">
+          <div class="px-gutter-md h-full bg-surface-container-low border-r border-outline-variant flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">volume_up</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">A1 Audio</span>
+          </div>
+          <div class="px-gutter-md flex items-center">
+            <div class="w-[78%] h-10 rounded-sm bg-surface-container border border-primary/50 px-gutter-sm flex items-center gap-1">
+              <span class="w-1 h-3 bg-primary/60 rounded-full"></span>
+              <span class="w-1 h-6 bg-primary rounded-full"></span>
+              <span class="w-1 h-4 bg-primary/70 rounded-full"></span>
+              <span class="w-1 h-7 bg-primary rounded-full"></span>
+              <span class="w-1 h-5 bg-primary/80 rounded-full"></span>
+              <span class="w-1 h-3 bg-primary/60 rounded-full"></span>
+              <span class="w-1 h-6 bg-primary rounded-full"></span>
+              <span class="w-1 h-4 bg-primary/70 rounded-full"></span>
+              <span data-design-text-token="mono-sm" class="ml-gutter-md font-mono text-mono-sm text-on-surface-variant">Synth_Pulse_118bpm.wav</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

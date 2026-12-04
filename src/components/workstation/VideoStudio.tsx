@@ -8,12 +8,18 @@ import {
   createProceduralSculptureDataUrl,
   drawProceduralVideoFrame,
 } from './media-utils';
+import { DimensionSelector } from './DimensionSelector';
+import { DimensionPreset } from './dimensions';
 
 interface VideoStudioProps {
   captions: VideoCaption[];
   setCaptions: React.Dispatch<React.SetStateAction<VideoCaption[]>>;
   clips: VideoClip[];
   setClips: React.Dispatch<React.SetStateAction<VideoClip[]>>;
+  videoSize: { label: string; width: number; height: number };
+  onResizeVideo: (preset: DimensionPreset) => void;
+  aiProvider?: 'gemini' | 'openai' | 'anthropic' | 'ollama';
+  apiKey?: string;
 }
 
 const TOTAL_DURATION = 42; // 00:42:00
@@ -106,12 +112,20 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   setCaptions,
   clips,
   setClips,
+  videoSize,
+  onResizeVideo,
+  aiProvider = 'gemini',
+  apiKey = '',
 }) => {
   const [binTab, setBinTab] = useState<'clips' | 'fx' | 'text'>('clips');
   const [activeTransition, setActiveTransition] = useState<'Cross Dissolve' | 'Whip Pan'>('Cross Dissolve');
   const [playheadSec, setPlayheadSec] = useState(8.58);
   const [isPlaying, setIsPlaying] = useState(false);
   const [editingCaptionId, setEditingCaptionId] = useState<string | null>(null);
+  const [aiPrompt, setAiPrompt] = useState('Fast hype reel with Whip Pan transitions and punchy captions');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiStatus, setAiStatus] = useState<string | null>(null);
+  const [videoTheme, setVideoTheme] = useState<'cyber' | 'celebration' | 'cinematic'>('cyber');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const rulerRef = useRef<HTMLDivElement | null>(null);
@@ -219,7 +233,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
       if (vid.readyState >= 2) {
         ctx.drawImage(vid, 0, 0, w, h);
       } else {
-        drawProceduralVideoFrame(ctx, w, h, playheadSec, Math.max(0, activeClipIndex), clip.name);
+        drawProceduralVideoFrame(ctx, w, h, playheadSec, Math.max(0, activeClipIndex), clip.name, videoTheme);
       }
     } else if (clip.mediaType === 'image' && clip.mediaUrl) {
       let img = imageElementsRef.current[clip.id];
@@ -234,14 +248,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
         const dh = h * zoom;
         ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
       } else {
-        drawProceduralVideoFrame(ctx, w, h, playheadSec, Math.max(0, activeClipIndex), clip.name);
+        drawProceduralVideoFrame(ctx, w, h, playheadSec, Math.max(0, activeClipIndex), clip.name, videoTheme);
       }
     } else {
-      drawProceduralVideoFrame(ctx, w, h, playheadSec, Math.max(0, activeClipIndex), clip.name);
+      drawProceduralVideoFrame(ctx, w, h, playheadSec, Math.max(0, activeClipIndex), clip.name, videoTheme);
     }
 
     ctx.restore();
-  }, [playheadSec, activeClip, activeClipIndex, activeTransition, isPlaying]);
+  }, [playheadSec, activeClip, activeClipIndex, activeTransition, isPlaying, videoTheme]);
 
   const playheadPct = (playheadSec / TOTAL_DURATION) * 100;
 
@@ -293,6 +307,76 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     };
     setCaptions((prev) => [...prev, newCap]);
     setEditingCaptionId(id);
+  };
+
+  const handleAiEditVideo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiPrompt.trim()) return;
+    setAiLoading(true);
+    setAiStatus('AI Video Director analyzing timeline...');
+    try {
+      const res = await fetch('/api/ai-video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: aiPrompt,
+          provider: aiProvider,
+          apiKey,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        if (data.theme === 'celebration' || data.theme === 'cyber' || data.theme === 'cinematic') {
+          setVideoTheme(data.theme);
+        }
+        if (data.transition === 'Whip Pan' || data.transition === 'Cross Dissolve') {
+          setActiveTransition(data.transition);
+        }
+        if (Array.isArray(data.captions) && data.captions.length > 0) {
+          setCaptions(
+            data.captions.map((c: { text: string; start: number; duration: number }, idx: number) => ({
+              id: `ai-cap-${Date.now()}-${idx}`,
+              text: c.text,
+              start: Number(c.start) || 0,
+              duration: Number(c.duration) || 4,
+            }))
+          );
+        }
+        if (typeof data.splitAtSec === 'number') {
+          const splitSec = data.splitAtSec;
+          setClips((prev) => {
+            const target = prev.find(
+              (c) => splitSec > c.start + 0.8 && splitSec < c.start + c.duration - 0.8
+            );
+            if (!target) return prev;
+            const firstDur = Number((splitSec - target.start).toFixed(1));
+            const secondDur = Number((target.duration - firstDur).toFixed(1));
+            const idx = prev.findIndex((c) => c.id === target.id);
+            const next = [...prev];
+            next.splice(
+              idx,
+              1,
+              { ...target, duration: firstDur },
+              {
+                ...target,
+                id: `${target.id}-ai-${Date.now()}`,
+                name: target.name.replace(/\.[^.]+$/, '_Cut$&'),
+                start: splitSec,
+                duration: secondDur,
+              }
+            );
+            return next;
+          });
+        }
+        setPlayheadSec(0);
+        setIsPlaying(true);
+        setAiStatus(data.summary || 'AI edit applied and playing.');
+      }
+    } catch {
+      setAiStatus('Unable to reach AI Video Director.');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const handleImportMedia = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -474,17 +558,58 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
         </aside>
 
         {/* Program Preview Monitor */}
-        <main className="bg-surface-container-lowest p-gutter-lg flex flex-col items-center justify-between gap-gutter-md min-h-0">
-          <div className="w-full max-w-[760px] flex items-center justify-between">
-            <span className="font-label text-label-md text-on-surface-variant">
-              Program Monitor · 1920 × 1080
+        <main className="bg-surface-container-lowest p-gutter-lg flex flex-col items-center justify-between gap-gutter-sm min-h-0">
+          {/* AI Video Director Bar */}
+          <form
+            onSubmit={handleAiEditVideo}
+            className="w-full max-w-[760px] rounded bg-surface-container-low border border-outline-variant px-gutter-sm py-1.5 flex flex-wrap items-center gap-gutter-sm"
+          >
+            <span className="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">
+              auto_awesome
             </span>
+            <input
+              type="text"
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              placeholder="Tell AI how to edit this video (e.g. 'Fast hype reel with Whip Pan & captions')..."
+              className="flex-1 min-w-[200px] bg-transparent font-body text-body-sm text-on-surface focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={aiLoading}
+              className="inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm bg-secondary text-on-secondary font-label text-label-md cursor-pointer hover:opacity-90 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                {aiLoading ? 'hourglass_top' : 'movie_edit'}
+              </span>
+              <span>{aiLoading ? 'Editing…' : 'AI Edit Video'}</span>
+            </button>
+            {aiStatus && (
+              <span className="w-full font-mono text-mono-sm text-primary">{aiStatus}</span>
+            )}
+          </form>
+
+          <div className="w-full max-w-[760px] flex items-center justify-between z-20">
+            <DimensionSelector
+              currentLabel={videoSize.label}
+              width={videoSize.width}
+              height={videoSize.height}
+              allowedCategories={['video', 'screen']}
+              onSelect={onResizeVideo}
+            />
             <span className="font-mono text-mono-md text-secondary tabular-nums">
               {formatTimecode(playheadSec)} / 00:42:00
             </span>
           </div>
 
-          <div className="relative w-full max-w-[760px] aspect-[16/9] max-h-[48vh] rounded bg-surface-container border border-outline-variant overflow-hidden">
+          <div
+            style={{
+              aspectRatio: `${videoSize.width} / ${videoSize.height}`,
+              width: videoSize.width >= videoSize.height ? '100%' : 'auto',
+              height: videoSize.width < videoSize.height ? '300px' : 'auto',
+            }}
+            className="relative max-w-[600px] max-h-[300px] rounded bg-surface-container border border-outline-variant overflow-hidden"
+          >
             <canvas
               ref={monitorCanvasRef}
               width={960}
@@ -494,7 +619,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
             {/* Timed Caption Overlay */}
             {activeCaption && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 px-gutter-lg py-gutter-xs rounded bg-surface-container-lowest/90 border border-outline-variant max-w-[88%]">
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-gutter-md py-1 rounded bg-surface-container-lowest/90 border border-outline-variant max-w-[90%]">
                 {editingCaptionId === activeCaption.id ? (
                   <input
                     type="text"
@@ -511,14 +636,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') setEditingCaptionId(null);
                     }}
-                    className="bg-transparent font-title text-title-md text-on-surface text-center focus:outline-none min-w-[260px]"
+                    className="bg-transparent font-label text-label-lg text-on-surface text-center focus:outline-none min-w-[240px]"
                   />
                 ) : (
                   <button
                     type="button"
                     onClick={() => setEditingCaptionId(activeCaption.id)}
                     title="Click to edit caption"
-                    className="font-title text-title-md text-on-surface text-center cursor-text"
+                    className="font-label text-label-lg text-on-surface text-center cursor-text whitespace-nowrap truncate max-w-full block"
                   >
                     {activeCaption.text}
                   </button>
