@@ -1,7 +1,5 @@
-'use client';
-
-import { VideoEditor } from '@/features/video-editor/VideoEditor';
+import { Workstation } from '@/components/workstation/Workstation';
 
 export default function VideoEditorPage() {
-  return <VideoEditor />;
+  return <Workstation initialStudio="video" />;
 }

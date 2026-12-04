@@ -1,7 +1,5 @@
-'use client';
-
-import { CanvasEditor } from '@/features/canvas-editor/CanvasEditor';
+import { Workstation } from '@/components/workstation/Workstation';
 
 export default function CanvasEditorPage() {
-  return <CanvasEditor />;
+  return <Workstation initialStudio="design" />;
 }

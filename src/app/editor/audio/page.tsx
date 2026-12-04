@@ -1,7 +1,5 @@
-'use client';
-
-import { AudioEditor } from '@/features/audio-editor/AudioEditor';
+import { Workstation } from '@/components/workstation/Workstation';
 
 export default function AudioEditorPage() {
-  return <AudioEditor />;
+  return <Workstation initialStudio="audio" />;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AiCrewResponse,
   AudioDspState,
@@ -331,8 +331,28 @@ async function renderDesignToPng(
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
 
+const STORAGE_KEY = 'cribble_v2_workstation_state';
+
+const STUDIO_ROUTES: Record<StudioId, string> = {
+  home: '/',
+  design: '/editor/canvas',
+  photo: '/editor/photo',
+  video: '/editor/video',
+  audio: '/editor/audio',
+  settings: '/settings',
+};
+
+function studioFromPath(pathname: string): StudioId {
+  if (pathname.startsWith('/editor/canvas')) return 'design';
+  if (pathname.startsWith('/editor/photo')) return 'photo';
+  if (pathname.startsWith('/editor/video')) return 'video';
+  if (pathname.startsWith('/editor/audio')) return 'audio';
+  if (pathname.startsWith('/settings')) return 'settings';
+  return 'home';
+}
+
 export function Workstation({ initialStudio = 'home' }: { initialStudio?: StudioId }) {
-  const [activeStudio, setActiveStudio] = useState<StudioId>(initialStudio);
+  const [activeStudio, setActiveStudioState] = useState<StudioId>(initialStudio);
   const [layers, setLayers] = useState<CanvasLayer[]>(INITIAL_LAYERS);
   const [drawnPaths, setDrawnPaths] = useState<DrawnPath[]>(INITIAL_DRAWN_PATHS);
   const [artboardSize, setArtboardSize] = useState({
@@ -366,6 +386,81 @@ export function Workstation({ initialStudio = 'home' }: { initialStudio?: Studio
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  const setActiveStudio = (studio: StudioId) => {
+    setActiveStudioState(studio);
+    if (typeof window !== 'undefined') {
+      const targetUrl = STUDIO_ROUTES[studio] || '/';
+      if (window.location.pathname !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
+      }
+    }
+  };
+
+  // Sync browser Back/Forward navigation
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveStudioState(studioFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Hydrate saved progress from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.layers) && saved.layers.length > 0) setLayers(saved.layers);
+        if (Array.isArray(saved.drawnPaths) && saved.drawnPaths.length > 0) setDrawnPaths(saved.drawnPaths);
+        if (saved.artboardSize) setArtboardSize(saved.artboardSize);
+        if (saved.videoSize) setVideoSize(saved.videoSize);
+        if (saved.photoState) setPhotoState((prev) => ({ ...prev, ...saved.photoState }));
+        if (Array.isArray(saved.videoClips) && saved.videoClips.length > 0) setVideoClips(saved.videoClips);
+        if (Array.isArray(saved.videoCaptions)) setVideoCaptions(saved.videoCaptions);
+        if (saved.audioDsp) setAudioDsp((prev) => ({ ...prev, ...saved.audioDsp }));
+        if (saved.manifest) setManifest((prev) => ({ ...prev, ...saved.manifest }));
+      }
+    } catch {
+      // ignore corrupted storage
+    } finally {
+      hydratedRef.current = true;
+    }
+  }, []);
+
+  // Persist workstation progress to localStorage on every edit
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      const safeClips = videoClips.map((c) => ({
+        ...c,
+        mediaUrl: c.mediaUrl?.startsWith('blob:') ? undefined : c.mediaUrl,
+        thumbnail: c.thumbnail?.startsWith('blob:') ? '' : c.thumbnail,
+      }));
+      const safePhoto = {
+        ...photoState,
+        sourceUrl: photoState.sourceUrl?.startsWith('blob:') ? '' : photoState.sourceUrl,
+      };
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          layers,
+          drawnPaths,
+          artboardSize,
+          videoSize,
+          photoState: safePhoto,
+          videoClips: safeClips,
+          videoCaptions,
+          audioDsp,
+          manifest,
+        })
+      );
+    } catch {
+      // ignore storage quota errors on very large base64 uploads
+    }
+  }, [layers, drawnPaths, artboardSize, videoSize, photoState, videoClips, videoCaptions, audioDsp, manifest]);
 
   const notify = (message: string) => {
     setToast(message);
