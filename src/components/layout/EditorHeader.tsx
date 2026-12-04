@@ -9,12 +9,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   ArrowLeft, Undo2, Redo2, Download, Share2, Save,
-  Keyboard, Box, Palette, Image as ImageIcon, Video, Music, Check, Sparkles, Shield
+  Keyboard, Box, Palette, Image as ImageIcon, Video, Music, Check
 } from 'lucide-react';
-import { Tooltip, Button, Modal, Input } from '@/components/ui';
+import { Tooltip, Button } from '@/components/ui';
 import { useCanvasStore } from '@/stores/canvas-store';
 import { useProjectStore } from '@/stores/project-store';
-import { blockchainService } from '@/services/blockchain-service';
 import type { EditorMode } from '@/types';
 import { toast } from 'sonner';
 import { ShortcutsModal } from './ShortcutsModal';
@@ -47,24 +46,6 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
   }, [activeProject?.name]);
   const [savedFlash, setSavedFlash] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [mintOpen, setMintOpen] = useState(false);
-  const [tokenURI, setTokenURI] = useState('ipfs://cribble-design-metadata');
-  const [royaltyPct, setRoyaltyPct] = useState('5');
-  const [minting, setMinting] = useState(false);
-
-  const handleMintNFT = async () => {
-    setMinting(true);
-    try {
-      const payload = JSON.stringify({ width, height, backgroundColor, elements });
-      const { txHash } = await blockchainService.mintDesign(payload, tokenURI, Number(royaltyPct) || 5);
-      toast.success(`Minted design NFT (${txHash.slice(0, 10)}...)`);
-      setMintOpen(false);
-    } catch (err) {
-      toast.error((err as Error).message || 'NFT mint failed');
-    } finally {
-      setMinting(false);
-    }
-  };
 
   const canUndo = historyIndex > 0;
   const canRedo = historyIndex < history.length - 1;
@@ -177,35 +158,15 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
         {/* Right: 3D Preview, Shortcuts, Save, Share, Export, Extra Slot */}
         <div className="flex items-center gap-1.5">
           {currentMode === 'canvas' && (
-            <>
-              <Tooltip content="3D Stage Mockup (Three.js)" side="bottom">
-                <button
-                  onClick={() => window.dispatchEvent(new CustomEvent('cribble:toggle-3d'))}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 transition-colors"
-                >
-                  <Box className="w-3.5 h-3.5" /> 3D Stage
-                </button>
-              </Tooltip>
-              <Tooltip content="Mint Design Provenance NFT" side="bottom">
-                <button
-                  onClick={() => setMintOpen(true)}
-                  className="hidden md:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors"
-                >
-                  <Shield className="w-3.5 h-3.5" /> Mint NFT
-                </button>
-              </Tooltip>
-            </>
+            <Tooltip content="3D Stage Mockup (Three.js)" side="bottom">
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent('cribble:toggle-3d'))}
+                className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 transition-colors"
+              >
+                <Box className="w-3.5 h-3.5" /> 3D Stage
+              </button>
+            </Tooltip>
           )}
-
-          <Tooltip content="AI Creative Assistant (BYOK / CrewAI)" side="bottom">
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent('cribble:toggle-ai'))}
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-brand-200 bg-brand-500/20 hover:bg-brand-500/35 border border-brand-400/30 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-brand-300" />
-              <span className="hidden sm:inline">AI Studio</span>
-            </button>
-          </Tooltip>
 
           {rightSlot}
 
@@ -251,22 +212,6 @@ export function EditorHeader({ rightSlot }: { rightSlot?: React.ReactNode }) {
       </header>
 
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-
-      <Modal open={mintOpen} onClose={() => setMintOpen(false)} title="Mint Design Provenance NFT">
-        <div className="space-y-4">
-          <p className="text-xs text-surface-800/70">
-            Cryptographically hash your canvas elements and mint ownership on <code className="font-mono">CribbleNFT.sol</code> with creator royalties.
-          </p>
-          <Input label="Token Metadata URI (IPFS / Arweave / HTTPS)" value={tokenURI} onChange={(e) => setTokenURI(e.target.value)} />
-          <Input label="Resale Royalty (%)" type="number" min={0} max={20} value={royaltyPct} onChange={(e) => setRoyaltyPct(e.target.value)} />
-          <div className="flex justify-end gap-2 pt-2">
-            <Button size="sm" variant="secondary" onClick={() => setMintOpen(false)}>Cancel</Button>
-            <Button size="sm" variant="primary" loading={minting} onClick={handleMintNFT}>
-              <Shield className="w-3.5 h-3.5" /> Mint On-Chain
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </>
   );
 }

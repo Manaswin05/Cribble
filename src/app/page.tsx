@@ -1,5 +1,5 @@
 import { Workstation } from '@/components/workstation/Workstation';
 
 export default function HomePage() {
-  return <Workstation initialStudio="design" />;
+  return <Workstation initialStudio="home" />;
 }

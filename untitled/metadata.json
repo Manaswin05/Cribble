@@ -1,0 +1,6 @@
+{
+  "name": "Cribble 2.0",
+  "description": "Unified dark creative workstation featuring Design Canvas Studio, Photo Studio, Video Studio, Audio DSP Studio, and AI & Freedom Customizer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

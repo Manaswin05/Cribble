@@ -1,4 +1,4 @@
-export type StudioId = 'design' | 'photo' | 'video' | 'audio' | 'settings';
+export type StudioId = 'home' | 'design' | 'photo' | 'video' | 'audio' | 'settings';
 
 export type DesignTool = 'select' | 'rect' | 'roundRect' | 'ellipse' | 'text' | 'pencil';
 
@@ -26,7 +26,10 @@ export interface CanvasLayer {
 export interface PhotoPipelineState {
   sourceUrl: string;
   fileName: string;
-  aspect: '16:9' | '4:3' | '1:1' | '9:16';
+  aspect: string; // e.g. '16:9', 'A4', 'B5', 'Huge Poster', etc.
+  dimensionLabel: string;
+  targetWidth: number;
+  targetHeight: number;
   splitActive: boolean;
   splitPosition: number; // 0-100
   activeLut: 'teal-amber' | 'matte-film' | 'cyber-neon' | 'bw-cinema';
@@ -88,6 +91,11 @@ export interface SmartContractConfig {
 
 export interface FreedomManifest {
   activeProvider: 'gemini' | 'openai' | 'anthropic' | 'ollama';
+  apiKeys: {
+    gemini: string;
+    openai: string;
+    anthropic: string;
+  };
   ollamaEndpoint: string;
   ollamaModel: string;
   walletAddress: string;

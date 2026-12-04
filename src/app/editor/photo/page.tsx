@@ -1,7 +1,5 @@
-'use client';
-
-import { PhotoEditor } from '@/features/photo-editor/PhotoEditor';
+import { Workstation } from '@/components/workstation/Workstation';
 
 export default function PhotoEditorPage() {
-  return <PhotoEditor />;
+  return <Workstation initialStudio="photo" />;
 }

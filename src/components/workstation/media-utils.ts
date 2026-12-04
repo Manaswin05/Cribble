@@ -122,8 +122,58 @@ export function drawProceduralVideoFrame(
   h: number,
   t: number,
   clipIndex: number,
-  clipName: string
+  clipName: string,
+  theme: 'cyber' | 'celebration' | 'cinematic' = 'cyber'
 ) {
+  if (theme === 'celebration') {
+    // Festive warm gradient background
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    if (clipIndex % 2 === 0) {
+      grad.addColorStop(0, '#2A1038');
+      grad.addColorStop(0.5, '#591D48');
+      grad.addColorStop(1, '#8C3B2B');
+    } else {
+      grad.addColorStop(0, '#1B193D');
+      grad.addColorStop(0.5, '#4A225D');
+      grad.addColorStop(1, '#A64B2A');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm golden spotlight glow
+    const glow = ctx.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h * 0.42, w * 0.45);
+    glow.addColorStop(0, 'rgba(255, 215, 130, 0.35)');
+    glow.addColorStop(0.5, 'rgba(255, 139, 112, 0.16)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Floating festive confetti & bokeh
+    const colors = ['#FFD166', '#FF8B70', '#84AAFF', '#FFB77B', '#F472B6'];
+    for (let i = 0; i < 36; i++) {
+      const px = ((i * 83 + Math.sin(t * 1.4 + i) * 35 + t * 22) % (w + 40)) - 20;
+      const py = ((i * 47 + t * (55 + (i % 4) * 18)) % (h + 40)) - 20;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(t * (1.2 + (i % 3) * 0.6) + i);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.globalAlpha = 0.75;
+      if (i % 3 === 0) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 5 + (i % 4) * 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-6, -3, 12, 6);
+      }
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(255, 240, 220, 0.75)';
+    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.fillText(`${clipName} · CELEBRATION`, 24, 34);
+    return;
+  }
+
   // Rich animated cyberpunk / architectural motion frame
   const grad = ctx.createLinearGradient(0, 0, w, h);
   if (clipIndex % 2 === 0) {

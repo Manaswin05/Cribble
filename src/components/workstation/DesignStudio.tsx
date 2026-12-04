@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CanvasLayer, DesignTool, STITCH_IMAGES } from './types';
 import { ResilientImage } from './ResilientImage';
 import { createProceduralSculptureDataUrl } from './media-utils';
+import { DimensionSelector } from './DimensionSelector';
+import { DimensionPreset } from './dimensions';
 
 export interface DrawnPath {
   id: string;
@@ -17,6 +19,8 @@ interface DesignStudioProps {
   setLayers: React.Dispatch<React.SetStateAction<CanvasLayer[]>>;
   drawnPaths: DrawnPath[];
   setDrawnPaths: React.Dispatch<React.SetStateAction<DrawnPath[]>>;
+  artboardSize: { label: string; width: number; height: number };
+  onResizeArtboard: (preset: DimensionPreset) => void;
   exportTarget: 'PNG' | 'SVG' | 'JSON';
   setExportTarget: (target: 'PNG' | 'SVG' | 'JSON') => void;
   onMarkDirty: () => void;
@@ -30,6 +34,8 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
   setLayers,
   drawnPaths,
   setDrawnPaths,
+  artboardSize,
+  onResizeArtboard,
   exportTarget,
   setExportTarget,
   onMarkDirty,
@@ -488,14 +494,13 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
         }}
       >
         {/* Top Artboard Info & Zoom Controls */}
-        <div className="flex items-center justify-between z-10">
-          <div className="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant">
-            <span className="font-mono text-mono-sm text-on-surface-variant">Artboard · 1280 × 720</span>
-            <span className="text-outline-variant">|</span>
-            <span className="font-mono text-mono-sm text-primary">
-              {activeTool === 'pencil' ? 'Pencil Draw Mode' : 'Snap Guides On'}
-            </span>
-          </div>
+        <div className="flex items-center justify-between z-20">
+          <DimensionSelector
+            currentLabel={artboardSize.label}
+            width={artboardSize.width}
+            height={artboardSize.height}
+            onSelect={onResizeArtboard}
+          />
 
           <div className="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-low border border-outline-variant">
             <button
@@ -526,8 +531,11 @@ export const DesignStudio: React.FC<DesignStudioProps> = ({
         <div
           ref={artboardRef}
           onPointerDown={handleArtboardPointerDown}
-          style={{ transform: `scale(${zoom / 85})` }}
-          className={`relative mx-auto my-auto w-full max-w-[760px] aspect-[16/10] rounded bg-surface-container border border-outline-variant p-gutter-xl flex flex-col justify-between overflow-hidden transition-transform duration-state-change ${
+          style={{
+            transform: `scale(${zoom / 85})`,
+            aspectRatio: `${artboardSize.width} / ${artboardSize.height}`,
+          }}
+          className={`relative mx-auto my-auto w-full max-w-[760px] max-h-[62vh] rounded bg-surface-container border border-outline-variant p-gutter-xl flex flex-col justify-between overflow-hidden transition-transform duration-state-change ${
             activeTool === 'pencil' ? 'cursor-crosshair' : ''
           }`}
         >

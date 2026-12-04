@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Studio — Cribble 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f8a18885a49dd6f1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#84AAFF',
+        'on-primary': '#001944',
+        'primary-container': '#538DFF',
+        'on-primary-container': '#001944',
+        'secondary': '#FF8B70',
+        'on-secondary': '#3D0600',
+        'secondary-container': '#F36242',
+        'on-secondary-container': '#2A2A2A',
+        'tertiary': '#FFB77B',
+        'on-tertiary': '#4D2700',
+        'tertiary-container': '#D97804',
+        'on-tertiary-container': '#401F00',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111319',
+        'on-background': '#E2E2EB',
+        'surface': '#111319',
+        'surface-dim': '#111319',
+        'surface-bright': '#373940',
+        'surface-container-lowest': '#0C0E14',
+        'surface-container-low': '#191B22',
+        'surface-container': '#1E1F26',
+        'surface-container-high': '#282A30',
+        'surface-container-highest': '#33343B',
+        'on-surface': '#E2E2EB',
+        'surface-variant': '#424753',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424753',
+        'inverse-surface': '#E2E2EB',
+        'inverse-on-surface': '#2E3037',
+        'inverse-primary': '#0059C8',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '80ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Public+Sans:wght@400;500;600&amp;family=Syne:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Shared Top Command Bar -->
+    <header class="h-[52px] shrink-0 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">deployed_code</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Cribble 2.0</span>
+        </div>
+        <span class="text-outline-variant">|</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Synth_Pulse_Master.wav</span>
+          <span class="px-gutter-xs py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-primary">48kHz · 24-bit</span>
+        </div>
+      </div>
+
+      <!-- Studio Switcher -->
+      <nav aria-label="Creative Studios">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Creative Studios" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant">
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">polyline</span>
+              <span data-design-text-token="label-lg">Design</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_filter</span>
+              <span data-design-text-token="label-lg">Photo</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">movie_edit</span>
+              <span data-design-text-token="label-lg">Video</span>
+            </button>
+            <button role="tab" aria-selected="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
+              <span data-design-text-token="label-lg">Audio</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Global AI, Web3, Settings & Export -->
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:border-primary hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg">AI Crew</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-gutter-xs h-8 px-gutter-sm rounded bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant hover:border-primary hover:text-on-surface">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          <span data-design-text-token="mono-sm">0x71C...9A4</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings and Freedom Customizer" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+        </button>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">audio_file</span>
+          <span data-design-text-token="label-lg">Export WAV</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Audio Studio Workspace -->
+    <main class="flex-1 p-gutter-lg bg-surface-container-lowest flex flex-col gap-gutter-lg">
+
+      <!-- WaveSurfer.js + Canvas Waveform Stage -->
+      <section aria-label="Waveform and Trim Region" class="rounded bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-md">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">WaveSurfer DSP Stage</h1>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-primary/15 text-primary font-mono text-mono-sm tabular-nums">118 BPM</span>
+          </div>
+          <div class="flex items-center gap-gutter-md">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Trim Region:</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">00:12.00 — 00:48.50</span>
+          </div>
+        </div>
+
+        <!-- Canvas Waveform Visual with Active Trim Region -->
+        <div class="relative h-52 rounded bg-surface-container-lowest border border-outline-variant overflow-hidden flex items-center px-gutter-md">
+          <!-- Selected Trim Region Box -->
+          <div class="absolute inset-y-0 left-[22%] w-[52%] bg-primary/10 border-x-2 border-primary pointer-events-none z-10">
+            <span class="absolute top-2 left-2 px-gutter-xs py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm">IN 00:12</span>
+            <span class="absolute top-2 right-2 px-gutter-xs py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm">OUT 00:48</span>
+          </div>
+          <!-- Playhead -->
+          <div class="absolute inset-y-0 left-[38%] w-0.5 bg-secondary z-20"></div>
+
+          <!-- High-density SVG Waveform -->
+          <svg viewBox="0 0 1000 120" class="w-full h-36" preserveAspectRatio="none" aria-label="Audio waveform">
+            <g fill="#84AAFF">
+              <rect x="10" y="48" width="4" height="24" opacity="0.4"></rect>
+              <rect x="22" y="40" width="4" height="40" opacity="0.4"></rect>
+              <rect x="34" y="32" width="4" height="56" opacity="0.4"></rect>
+              <rect x="46" y="44" width="4" height="32" opacity="0.4"></rect>
+              <rect x="58" y="28" width="4" height="64" opacity="0.4"></rect>
+              <rect x="70" y="38" width="4" height="44" opacity="0.4"></rect>
+              <rect x="82" y="46" width="4" height="28" opacity="0.4"></rect>
+              <rect x="94" y="36" width="4" height="48" opacity="0.4"></rect>
+              <rect x="106" y="24" width="4" height="72" opacity="0.4"></rect>
+              <rect x="118" y="42" width="4" height="36" opacity="0.4"></rect>
+              <rect x="130" y="34" width="4" height="52" opacity="0.4"></rect>
+              <rect x="142" y="44" width="4" height="32" opacity="0.4"></rect>
+              <rect x="154" y="28" width="4" height="64" opacity="0.4"></rect>
+              <rect x="166" y="40" width="4" height="40" opacity="0.4"></rect>
+              <rect x="178" y="32" width="4" height="56" opacity="0.4"></rect>
+              <rect x="190" y="48" width="4" height="24" opacity="0.4"></rect>
+              <rect x="202" y="36" width="4" height="48" opacity="0.4"></rect>
+              <rect x="226" y="18" width="4" height="84"></rect>
+              <rect x="238" y="28" width="4" height="64"></rect>
+              <rect x="250" y="12" width="4" height="96"></rect>
+              <rect x="262" y="22" width="4" height="76"></rect>
+              <rect x="274" y="30" width="4" height="60"></rect>
+              <rect x="286" y="16" width="4" height="88"></rect>
+              <rect x="298" y="24" width="4" height="72"></rect>
+              <rect x="310" y="10" width="4" height="100"></rect>
+              <rect x="322" y="26" width="4" height="68"></rect>
+              <rect x="334" y="18" width="4" height="84"></rect>
+              <rect x="346" y="32" width="4" height="56"></rect>
+              <rect x="358" y="14" width="4" height="92"></rect>
+              <rect x="370" y="22" width="4" height="76"></rect>
+              <rect x="394" y="16" width="4" height="88"></rect>
+              <rect x="406" y="28" width="4" height="64"></rect>
+              <rect x="418" y="12" width="4" height="96"></rect>
+              <rect x="430" y="24" width="4" height="72"></rect>
+              <rect x="442" y="20" width="4" height="80"></rect>
+              <rect x="454" y="32" width="4" height="56"></rect>
+              <rect x="466" y="14" width="4" height="92"></rect>
+              <rect x="478" y="26" width="4" height="68"></rect>
+              <rect x="490" y="18" width="4" height="84"></rect>
+              <rect x="502" y="28" width="4" height="64"></rect>
+              <rect x="514" y="12" width="4" height="96"></rect>
+              <rect x="526" y="22" width="4" height="76"></rect>
+              <rect x="538" y="30" width="4" height="60"></rect>
+              <rect x="550" y="16" width="4" height="88"></rect>
+              <rect x="562" y="24" width="4" height="72"></rect>
+              <rect x="574" y="10" width="4" height="100"></rect>
+              <rect x="586" y="26" width="4" height="68"></rect>
+              <rect x="598" y="18" width="4" height="84"></rect>
+              <rect x="610" y="32" width="4" height="56"></rect>
+              <rect x="622" y="14" width="4" height="92"></rect>
+              <rect x="634" y="22" width="4" height="76"></rect>
+              <rect x="646" y="16" width="4" height="88"></rect>
+              <rect x="658" y="28" width="4" height="64"></rect>
+              <rect x="670" y="12" width="4" height="96"></rect>
+              <rect x="682" y="24" width="4" height="72"></rect>
+              <rect x="694" y="20" width="4" height="80"></rect>
+              <rect x="706" y="32" width="4" height="56"></rect>
+              <rect x="718" y="14" width="4" height="92"></rect>
+              <rect x="730" y="26" width="4" height="68"></rect>
+              <rect x="754" y="42" width="4" height="36" opacity="0.4"></rect>
+              <rect x="766" y="34" width="4" height="52" opacity="0.4"></rect>
+              <rect x="778" y="44" width="4" height="32" opacity="0.4"></rect>
+              <rect x="790" y="28" width="4" height="64" opacity="0.4"></rect>
+              <rect x="802" y="40" width="4" height="40" opacity="0.4"></rect>
+              <rect x="814" y="32" width="4" height="56" opacity="0.4"></rect>
+              <rect x="826" y="48" width="4" height="24" opacity="0.4"></rect>
+              <rect x="838" y="36" width="4" height="48" opacity="0.4"></rect>
+              <rect x="850" y="42" width="4" height="36" opacity="0.4"></rect>
+              <rect x="862" y="34" width="4" height="52" opacity="0.4"></rect>
+              <rect x="874" y="44" width="4" height="32" opacity="0.4"></rect>
+              <rect x="886" y="28" width="4" height="64" opacity="0.4"></rect>
+              <rect x="898" y="40" width="4" height="40" opacity="0.4"></rect>
+              <rect x="910" y="32" width="4" height="56" opacity="0.4"></rect>
+              <rect x="922" y="48" width="4" height="24" opacity="0.4"></rect>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Transport Deck -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="w-9 h-9 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+            </button>
+            <button type="button" class="w-9 h-9 rounded-sm bg-surface-container border border-outline-variant text-on-surface hover:border-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">repeat</span>
+            </button>
+            <span data-design-text-token="mono-md" class="ml-gutter-sm font-mono text-mono-md text-secondary tabular-nums">00:24.18</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container border border-outline-variant font-label text-label-lg text-on-surface hover:border-primary">Trim to Selection</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Web Audio API DSP Mixer Rack -->
+      <section aria-label="Web Audio DSP Mixer" class="grid grid-cols-4 gap-gutter-md items-stretch">
+
+        <!-- 3-Band EQ -->
+        <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">3-Band EQ</h2>
+            <span class="px-gutter-xs py-0.5 rounded-sm bg-primary/15 font-mono text-mono-sm text-primary">ACTIVE</span>
+          </header>
+          <div class="flex flex-col gap-gutter-md">
+            <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Low (80 Hz)</span><span class="font-mono text-mono-sm text-primary tabular-nums">+2.4 dB</span></div>
+              <input type="range" min="-12" max="12" value="2.4" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-primary">
+            </label>
+            <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Mid (1.2 kHz)</span><span class="font-mono text-mono-sm text-on-surface tabular-nums">-1.0 dB</span></div>
+              <input type="range" min="-12" max="12" value="-1" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-primary">
+            </label>
+            <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">High (8 kHz)</span><span class="font-mono text-mono-sm text-primary tabular-nums">+3.8 dB</span></div>
+              <input type="range" min="-12" max="12" value="3.8" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-primary">
+            </label>
+          </div>
+        </article>
+
+        <!-- Delay / Echo -->
+        <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Stereo Delay</h2>
+            <span class="px-gutter-xs py-0.5 rounded-sm bg-secondary/15 font-mono text-mono-sm text-secondary">1/8 DOT</span>
+          </header>
+          <div class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Delay Time</span><span class="font-mono text-mono-sm text-on-surface tabular-nums">381 ms</span></div>
+              <input type="range" min="0" max="1000" value="381" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-secondary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Feedback</span><span class="font-mono text-mono-sm text-on-surface tabular-nums">34%</span></div>
+              <input type="range" min="0" max="100" value="34" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-secondary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Wet / Dry Mix</span><span class="font-mono text-mono-sm text-secondary tabular-nums">22%</span></div>
+              <input type="range" min="0" max="100" value="22" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-secondary">
+            </label>
+          </div>
+        </article>
+
+        <!-- Pan & Master Gain -->
+        <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Pan &amp; Gain</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant">DSP Bus</span>
+          </header>
+          <div class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Stereo Pan</span><span class="font-mono text-mono-sm text-on-surface tabular-nums">C (0%)</span></div>
+              <input type="range" min="-100" max="100" value="0" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between"><span class="font-label text-label-md text-on-surface-variant">Master Gain</span><span class="font-mono text-mono-sm text-primary tabular-nums">-1.2 dB</span></div>
+              <input type="range" min="-24" max="6" value="-1.2" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-primary">
+            </label>
+          </div>
+          <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-variant">Limiter</span>
+            <span class="font-mono text-mono-sm text-primary">-0.3 dBFS</span>
+          </div>
+        </article>
+
+        <!-- Live Stereo VU Meter -->
+        <article class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Live VU Meter</h2>
+            <span class="font-mono text-mono-sm text-secondary tabular-nums">Peak -3.1 dB</span>
+          </header>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-on-surface-variant w-4">L</span>
+              <div class="flex-1 grid grid-cols-12 gap-1">
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-secondary"></span>
+                <span class="h-4 rounded-sm bg-secondary"></span>
+                <span class="h-4 rounded-sm bg-surface-container-highest"></span>
+                <span class="h-4 rounded-sm bg-surface-container-highest"></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-on-surface-variant w-4">R</span>
+              <div class="flex-1 grid grid-cols-12 gap-1">
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-primary"></span>
+                <span class="h-4 rounded-sm bg-secondary"></span>
+                <span class="h-4 rounded-sm bg-secondary"></span>
+                <span class="h-4 rounded-sm bg-surface-container-highest"></span>
+                <span class="h-4 rounded-sm bg-surface-container-highest"></span>
+                <span class="h-4 rounded-sm bg-surface-container-highest"></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm text-outline tabular-nums">
+            <span>-48</span>
+            <span>-24</span>
+            <span>-12</span>
+            <span>-6</span>
+            <span class="text-secondary">0dB</span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

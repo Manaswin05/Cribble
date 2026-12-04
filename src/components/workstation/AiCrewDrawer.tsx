@@ -12,6 +12,7 @@ interface AiCrewDrawerProps {
 }
 
 const STUDIO_PROMPTS: Record<StudioId, string> = {
+  home: 'Propose a cohesive cross-studio creative direction and starter dimensions for a new campaign.',
   design: 'Suggest composition hierarchy and stroke weight balance for this vector/3D layout.',
   photo: 'Recommend a cinematic Teal & Amber tone curve and highlight recovery settings.',
   video: 'Create a tight pacing cue and punchy timed caption for this Tokyo reel cut.',

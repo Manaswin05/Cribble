@@ -6,6 +6,9 @@ import { AudioDspState } from './types';
 interface AudioStudioProps {
   dsp: AudioDspState;
   setDsp: React.Dispatch<React.SetStateAction<AudioDspState>>;
+  aiProvider?: 'gemini' | 'openai' | 'anthropic' | 'ollama';
+  apiKey?: string;
+  onSaveApiKey?: (key: string) => void;
 }
 
 const TOTAL_SECONDS = 64;
@@ -30,12 +33,35 @@ function formatShort(sec: number): string {
   return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}`;
 }
 
-export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
+export const AudioStudio: React.FC<AudioStudioProps> = ({
+  dsp,
+  setDsp,
+  aiProvider = 'gemini',
+  apiKey = '',
+  onSaveApiKey,
+}) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [playheadSec, setPlayheadSec] = useState(24.18);
   const [vuLeft, setVuLeft] = useState(10); // out of 12
   const [vuRight, setVuRight] = useState(9);
   const [peakDb, setPeakDb] = useState(-3.1);
+
+  // AI Audio Agent state
+  const [aiPrompt, setAiPrompt] = useState('Dark cyber synthwave bassline at 124 BPM');
+  const [aiStatus, setAiStatus] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [waveformBars, setWaveformBars] = useState<number[]>(WAVEFORM_BARS);
+  const [synthConfig, setSynthConfig] = useState<{
+    bpm: number;
+    waveform: 'sine' | 'triangle' | 'sawtooth' | 'square';
+    notes: number[];
+    title: string;
+  }>({
+    bpm: 118,
+    waveform: 'sine',
+    notes: [110, 110, 164.81, 146.83, 110, 130.81, 196.0, 164.81],
+    title: 'Synth_Pulse_118bpm.wav',
+  });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -50,6 +76,8 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
   const masterGainRef = useRef<GainNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const uploadedBufferRef = useRef<AudioBuffer | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sync live DSP parameter changes into Web Audio nodes
   useEffect(() => {
@@ -69,32 +97,90 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
     }
   }, [dsp]);
 
-  // Build in-memory 118 BPM synth pulse loop buffer
+  // Build in-memory synth loop buffer from current AI/manual synthConfig
   const createSynthPulseBuffer = (ctx: AudioContext): AudioBuffer => {
     const sampleRate = ctx.sampleRate;
-    const duration = 4.067; // 2 bars @ 118 BPM
+    const stepDur = 60 / synthConfig.bpm / 2; // 8th notes
+    const notes = synthConfig.notes.length > 0 ? synthConfig.notes : [110, 164.81, 146.83, 130.81];
+    const duration = stepDur * notes.length;
     const length = Math.floor(sampleRate * duration);
     const buffer = ctx.createBuffer(2, length, sampleRate);
     const left = buffer.getChannelData(0);
     const right = buffer.getChannelData(1);
-
-    const stepDur = 60 / 118 / 2; // 8th notes
-    const notes = [110, 110, 164.81, 146.83, 110, 130.81, 196.0, 164.81];
 
     for (let i = 0; i < length; i++) {
       const t = i / sampleRate;
       const stepIdx = Math.floor(t / stepDur) % notes.length;
       const localT = t % stepDur;
       const freq = notes[stepIdx];
-      const env = Math.exp(-localT * 7.5);
-      const sub = Math.sin(2 * Math.PI * freq * t) * 0.35;
+      const env = Math.exp(-localT * 6.5);
+
+      let osc = Math.sin(2 * Math.PI * freq * t);
+      if (synthConfig.waveform === 'sawtooth') {
+        osc = 2 * ((t * freq) % 1) - 1;
+      } else if (synthConfig.waveform === 'square') {
+        osc = Math.sin(2 * Math.PI * freq * t) >= 0 ? 0.6 : -0.6;
+      } else if (synthConfig.waveform === 'triangle') {
+        osc = 2 * Math.abs(2 * ((t * freq) % 1) - 1) - 1;
+      }
+
+      const sub = osc * 0.34;
       const harm = Math.sin(2 * Math.PI * freq * 2 * t) * 0.14;
-      const pulse = (Math.sin(2 * Math.PI * (freq * 0.5) * t) > 0 ? 0.08 : -0.08);
-      const sample = (sub + harm + pulse) * env;
+      const sample = (sub + harm) * env;
       left[i] = sample;
-      right[i] = sample * 0.95 + Math.sin(2 * Math.PI * freq * 1.003 * t) * env * 0.08;
+      right[i] = sample * 0.94 + Math.sin(2 * Math.PI * freq * 1.004 * t) * env * 0.1;
     }
     return buffer;
+  };
+
+  const handleGenerateAiAudio = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiPrompt.trim()) return;
+    setAiLoading(true);
+    setAiStatus('AI Agent composing synth & DSP...');
+    try {
+      const res = await fetch('/api/ai-audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: aiPrompt,
+          provider: aiProvider,
+          apiKey,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.scaleNotes) {
+        uploadedBufferRef.current = null;
+        setSynthConfig({
+          bpm: Number(data.bpm) || 120,
+          waveform: data.waveform || 'triangle',
+          notes: data.scaleNotes,
+          title: data.title || 'AI_Generated_Track.wav',
+        });
+        setDsp((prev) => ({
+          ...prev,
+          lowDb: Number(data.lowDb ?? prev.lowDb),
+          midDb: Number(data.midDb ?? prev.midDb),
+          highDb: Number(data.highDb ?? prev.highDb),
+          delayMs: Number(data.delayMs ?? prev.delayMs),
+          wetDryPct: Number(data.wetDryPct ?? prev.wetDryPct),
+        }));
+        // Update waveform bars to reflect new AI rhythm
+        setWaveformBars(
+          WAVEFORM_BARS.map((_, i) => {
+            const note = data.scaleNotes[i % data.scaleNotes.length] || 200;
+            return Math.min(100, Math.max(20, Math.round((note / 420) * 85 + ((i * 17) % 24))));
+          })
+        );
+        setAiStatus(`${data.summary} (${data.source === 'local-agent' ? 'Local Synth Agent' : data.source})`);
+      } else {
+        setAiStatus('Could not parse AI audio response.');
+      }
+    } catch {
+      setAiStatus('Failed to reach AI Audio Agent.');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const stopAudio = () => {
@@ -193,7 +279,7 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
       }
     }
 
-    const buffer = createSynthPulseBuffer(ctx);
+    const buffer = uploadedBufferRef.current || createSynthPulseBuffer(ctx);
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     src.loop = true;
@@ -201,6 +287,41 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
     src.start(0);
     sourceRef.current = src;
     setIsPlaying(true);
+  };
+
+  const handleUploadAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      const arrayBuffer = await file.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arrayBuffer);
+      uploadedBufferRef.current = decoded;
+
+      // Extract 75 real waveform peak bars
+      const ch = decoded.getChannelData(0);
+      const bars = 75;
+      const blockSize = Math.max(1, Math.floor(ch.length / bars));
+      const peaks: number[] = [];
+      for (let i = 0; i < bars; i++) {
+        let max = 0;
+        for (let j = 0; j < blockSize; j++) {
+          const val = Math.abs(ch[i * blockSize + j] || 0);
+          if (val > max) max = val;
+        }
+        peaks.push(Math.min(100, Math.max(12, Math.round(max * 100))));
+      }
+      setWaveformBars(peaks);
+      setSynthConfig((prev) => ({ ...prev, title: file.name }));
+      setAiStatus(`Loaded real audio: ${file.name} (${decoded.duration.toFixed(1)}s)`);
+    } catch {
+      setAiStatus('Could not decode audio file. Try MP3 or WAV.');
+    }
+    e.target.value = '';
   };
 
   useEffect(() => {
@@ -275,7 +396,29 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
           <div className="flex items-center gap-gutter-md">
             <h1 className="font-headline text-headline-md text-on-surface">WaveSurfer DSP Stage</h1>
             <span className="px-gutter-sm py-0.5 rounded-sm bg-primary/15 text-primary font-mono text-mono-sm tabular-nums">
-              118 BPM
+              {synthConfig.bpm} BPM
+            </span>
+          </div>
+          <div className="flex items-center gap-gutter-sm">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-md hover:bg-primary/25 cursor-pointer transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                upload_file
+              </span>
+              <span>Upload Audio (MP3/WAV)</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="audio/*"
+              onChange={handleUploadAudio}
+              className="hidden"
+            />
+            <span className="font-mono text-mono-sm text-on-surface-variant truncate max-w-[160px]">
+              {synthConfig.title}
             </span>
           </div>
           <div className="flex items-center gap-gutter-md">
@@ -285,6 +428,45 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
             </span>
           </div>
         </div>
+
+        {/* AI Audio Agent Prompt Bar */}
+        <form
+          onSubmit={handleGenerateAiAudio}
+          className="rounded bg-surface-container-lowest border border-outline-variant p-gutter-sm flex flex-wrap items-center gap-gutter-sm"
+        >
+          <span className="material-symbols-outlined text-[18px] text-secondary ml-1" aria-hidden="true">
+            auto_awesome
+          </span>
+          <input
+            type="text"
+            value={aiPrompt}
+            onChange={(e) => setAiPrompt(e.target.value)}
+            placeholder="Describe the audio you want AI to build (e.g. 'Lo-fi chill chords 86 BPM')..."
+            className="flex-1 min-w-[220px] bg-transparent font-body text-body-md text-on-surface focus:outline-none"
+          />
+          {onSaveApiKey && (
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(e) => onSaveApiKey(e.target.value)}
+              placeholder={`${aiProvider.toUpperCase()} API Key (optional)`}
+              className="w-48 px-gutter-sm py-1 rounded-sm bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none"
+            />
+          )}
+          <button
+            type="submit"
+            disabled={aiLoading}
+            className="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-sm bg-secondary text-on-secondary font-label text-label-lg cursor-pointer hover:opacity-90 disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              {aiLoading ? 'hourglass_top' : 'graphic_eq'}
+            </span>
+            <span>{aiLoading ? 'Composing…' : `Build Audio (${synthConfig.bpm} BPM)`}</span>
+          </button>
+          {aiStatus && (
+            <span className="w-full font-mono text-mono-sm text-primary px-1">{aiStatus}</span>
+          )}
+        </form>
 
         {/* Canvas Waveform Visual with Active Trim Region */}
         <div
@@ -320,7 +502,7 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({ dsp, setDsp }) => {
             aria-label="Audio waveform"
           >
             <g fill="#84AAFF">
-              {WAVEFORM_BARS.map((h, i) => {
+              {waveformBars.map((h, i) => {
                 const x = 10 + i * 12 + (i >= 17 ? 12 : 0) + (i >= 30 ? 12 : 0) + (i >= 59 ? 12 : 0);
                 const y = (120 - h) / 2;
                 const pct = (x / 1000) * 100;

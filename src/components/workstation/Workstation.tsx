@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AiCrewResponse,
   AudioDspState,
@@ -12,12 +12,16 @@ import {
   VideoClip,
 } from './types';
 import { TopCommandBar } from './TopCommandBar';
+import { HomeView } from './HomeView';
 import { DesignStudio, DrawnPath } from './DesignStudio';
 import { PhotoStudio, exportPhotoToPng } from './PhotoStudio';
 import { VideoStudio, exportTimelineToWebM } from './VideoStudio';
 import { AudioStudio } from './AudioStudio';
 import { SettingsView } from './SettingsView';
 import { AiCrewDrawer } from './AiCrewDrawer';
+import { PreviewModal } from './PreviewModal';
+import { CreateDesignModal, ModalCategory } from './CreateDesignModal';
+import { DimensionPreset } from './dimensions';
 
 const INITIAL_LAYERS: CanvasLayer[] = [
   {
@@ -71,6 +75,9 @@ const INITIAL_PHOTO_STATE: PhotoPipelineState = {
   sourceUrl: '',
   fileName: 'Pavilion_RAW_04.dng',
   aspect: '16:9',
+  dimensionLabel: 'Landscape HD (16:9)',
+  targetWidth: 1920,
+  targetHeight: 1080,
   splitActive: true,
   splitPosition: 50,
   activeLut: 'teal-amber',
@@ -121,6 +128,11 @@ const INITIAL_AUDIO_DSP: AudioDspState = {
 
 const INITIAL_MANIFEST: FreedomManifest = {
   activeProvider: 'gemini',
+  apiKeys: {
+    gemini: '',
+    openai: '',
+    anthropic: '',
+  },
   ollamaEndpoint: 'http://localhost:11434',
   ollamaModel: 'llama3.2:latest',
   walletAddress: '0x71C...9A4',
@@ -209,18 +221,23 @@ function buildDemoWavBlob(dsp: AudioDspState): Blob {
   return new Blob([buffer], { type: 'audio/wav' });
 }
 
-async function renderDesignToPng(layers: CanvasLayer[], drawnPaths: DrawnPath[]): Promise<Blob | null> {
+async function renderDesignToPng(
+  layers: CanvasLayer[],
+  drawnPaths: DrawnPath[],
+  outW = 1280,
+  outH = 720
+): Promise<Blob | null> {
   const canvas = document.createElement('canvas');
-  canvas.width = 1280;
-  canvas.height = 720;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
   ctx.fillStyle = '#1E1F26';
-  ctx.fillRect(0, 0, 1280, 720);
+  ctx.fillRect(0, 0, outW, outH);
 
-  const scaleX = 1280 / 760;
-  const scaleY = 720 / 475;
+  const scaleX = outW / 760;
+  const scaleY = outH / 475;
 
   for (const layer of layers) {
     if (!layer.visible) continue;
@@ -229,17 +246,17 @@ async function renderDesignToPng(layers: CanvasLayer[], drawnPaths: DrawnPath[])
 
     if (layer.id === 'headline-block') {
       ctx.fillStyle = '#E2E2EB';
-      ctx.font = 'bold 52px "Syne", sans-serif';
-      ctx.fillText(layer.text || 'Sculpt Vector & 3D', 64, 260);
+      ctx.font = `bold ${Math.round(32 * scaleX)}px "Syne", sans-serif`;
+      ctx.fillText(layer.text || 'Sculpt Vector & 3D', 48 * scaleX, 165 * scaleY);
       ctx.fillStyle = '#C2C6D6';
-      ctx.font = '20px "Public Sans", sans-serif';
-      ctx.fillText(layer.subtext || '', 64, 305, 560);
+      ctx.font = `${Math.round(13 * scaleX)}px "Public Sans", sans-serif`;
+      ctx.fillText(layer.subtext || '', 48 * scaleX, 195 * scaleY, 360 * scaleX);
     } else if (layer.id === 'hero-sculpture' && layer.imageUrl) {
       await new Promise<void>((res) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
-          ctx.drawImage(img, 760, 160, 440, 330);
+          ctx.drawImage(img, 440 * scaleX, 110 * scaleY, 270 * scaleX, 200 * scaleY);
           res();
         };
         img.onerror = () => res();
@@ -264,7 +281,7 @@ async function renderDesignToPng(layers: CanvasLayer[], drawnPaths: DrawnPath[])
       });
     } else if (layer.type === 'text') {
       ctx.fillStyle = layer.fill;
-      ctx.font = 'bold 28px "Syne", sans-serif';
+      ctx.font = `bold ${Math.round(20 * scaleX)}px "Syne", sans-serif`;
       ctx.fillText(layer.text || '', layer.x * scaleX, (layer.y + layer.h / 2) * scaleY);
     } else if (layer.type === 'ellipse') {
       ctx.fillStyle = `${layer.fill}44`;
@@ -292,7 +309,6 @@ async function renderDesignToPng(layers: CanvasLayer[], drawnPaths: DrawnPath[])
     ctx.restore();
   }
 
-  // Draw freehand pencil paths
   for (const p of drawnPaths.slice(1)) {
     const parts = p.d.trim().split(/\s+/);
     ctx.beginPath();
@@ -315,10 +331,40 @@ async function renderDesignToPng(layers: CanvasLayer[], drawnPaths: DrawnPath[])
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
 
-export function Workstation({ initialStudio = 'design' }: { initialStudio?: StudioId }) {
-  const [activeStudio, setActiveStudio] = useState<StudioId>(initialStudio);
+const STORAGE_KEY = 'cribble_v2_workstation_state';
+
+const STUDIO_ROUTES: Record<StudioId, string> = {
+  home: '/',
+  design: '/editor/canvas',
+  photo: '/editor/photo',
+  video: '/editor/video',
+  audio: '/editor/audio',
+  settings: '/settings',
+};
+
+function studioFromPath(pathname: string): StudioId {
+  if (pathname.startsWith('/editor/canvas')) return 'design';
+  if (pathname.startsWith('/editor/photo')) return 'photo';
+  if (pathname.startsWith('/editor/video')) return 'video';
+  if (pathname.startsWith('/editor/audio')) return 'audio';
+  if (pathname.startsWith('/settings')) return 'settings';
+  return 'home';
+}
+
+export function Workstation({ initialStudio = 'home' }: { initialStudio?: StudioId }) {
+  const [activeStudio, setActiveStudioState] = useState<StudioId>(initialStudio);
   const [layers, setLayers] = useState<CanvasLayer[]>(INITIAL_LAYERS);
   const [drawnPaths, setDrawnPaths] = useState<DrawnPath[]>(INITIAL_DRAWN_PATHS);
+  const [artboardSize, setArtboardSize] = useState({
+    label: 'Presentation Deck',
+    width: 1280,
+    height: 720,
+  });
+  const [videoSize, setVideoSize] = useState({
+    label: 'Landscape HD (16:9)',
+    width: 1920,
+    height: 1080,
+  });
   const [designExportTarget, setDesignExportTarget] = useState<'PNG' | 'SVG' | 'JSON'>('PNG');
   const [designSaved, setDesignSaved] = useState(true);
   const [photoState, setPhotoState] = useState<PhotoPipelineState>(INITIAL_PHOTO_STATE);
@@ -334,8 +380,87 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
   const [audioDsp, setAudioDsp] = useState<AudioDspState>(INITIAL_AUDIO_DSP);
   const [manifest, setManifest] = useState<FreedomManifest>(INITIAL_MANIFEST);
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createModalCategory, setCreateModalCategory] = useState<ModalCategory>('for-you');
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  const setActiveStudio = (studio: StudioId) => {
+    setActiveStudioState(studio);
+    if (typeof window !== 'undefined') {
+      const targetUrl = STUDIO_ROUTES[studio] || '/';
+      if (window.location.pathname !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
+      }
+    }
+  };
+
+  // Sync browser Back/Forward navigation
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveStudioState(studioFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Hydrate saved progress from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.layers) && saved.layers.length > 0) setLayers(saved.layers);
+        if (Array.isArray(saved.drawnPaths) && saved.drawnPaths.length > 0) setDrawnPaths(saved.drawnPaths);
+        if (saved.artboardSize) setArtboardSize(saved.artboardSize);
+        if (saved.videoSize) setVideoSize(saved.videoSize);
+        if (saved.photoState) setPhotoState((prev) => ({ ...prev, ...saved.photoState }));
+        if (Array.isArray(saved.videoClips) && saved.videoClips.length > 0) setVideoClips(saved.videoClips);
+        if (Array.isArray(saved.videoCaptions)) setVideoCaptions(saved.videoCaptions);
+        if (saved.audioDsp) setAudioDsp((prev) => ({ ...prev, ...saved.audioDsp }));
+        if (saved.manifest) setManifest((prev) => ({ ...prev, ...saved.manifest }));
+      }
+    } catch {
+      // ignore corrupted storage
+    } finally {
+      hydratedRef.current = true;
+    }
+  }, []);
+
+  // Persist workstation progress to localStorage on every edit
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      const safeClips = videoClips.map((c) => ({
+        ...c,
+        mediaUrl: c.mediaUrl?.startsWith('blob:') ? undefined : c.mediaUrl,
+        thumbnail: c.thumbnail?.startsWith('blob:') ? '' : c.thumbnail,
+      }));
+      const safePhoto = {
+        ...photoState,
+        sourceUrl: photoState.sourceUrl?.startsWith('blob:') ? '' : photoState.sourceUrl,
+      };
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          layers,
+          drawnPaths,
+          artboardSize,
+          videoSize,
+          photoState: safePhoto,
+          videoClips: safeClips,
+          videoCaptions,
+          audioDsp,
+          manifest,
+        })
+      );
+    } catch {
+      // ignore storage quota errors on very large base64 uploads
+    }
+  }, [layers, drawnPaths, artboardSize, videoSize, photoState, videoClips, videoCaptions, audioDsp, manifest]);
 
   const notify = (message: string) => {
     setToast(message);
@@ -344,11 +469,46 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
     }, 3000);
   };
 
+  const handleLaunchFromHome = (studio: StudioId, preset?: DimensionPreset) => {
+    if (preset) {
+      if (studio === 'design') {
+        setArtboardSize({ label: preset.label, width: preset.width, height: preset.height });
+      } else if (studio === 'photo') {
+        setPhotoState((p) => ({
+          ...p,
+          aspect: preset.label,
+          dimensionLabel: preset.label,
+          targetWidth: preset.width,
+          targetHeight: preset.height,
+        }));
+      } else if (studio === 'video') {
+        setVideoSize({ label: preset.label, width: preset.width, height: preset.height });
+      }
+      notify(`Opened ${studio.toUpperCase()} (${preset.width}×${preset.height})`);
+    }
+    setActiveStudio(studio);
+  };
+
+  const handleOpenPreview = async () => {
+    if (activeStudio === 'design') {
+      const outW = Math.min(1920, artboardSize.width);
+      const outH = Math.round((outW * artboardSize.height) / Math.max(1, artboardSize.width));
+      const blob = await renderDesignToPng(layers, drawnPaths, outW, outH);
+      setPreviewImageUrl(blob ? URL.createObjectURL(blob) : null);
+    } else if (activeStudio === 'photo') {
+      const blob = await exportPhotoToPng(photoState);
+      setPreviewImageUrl(blob ? URL.createObjectURL(blob) : null);
+    } else {
+      setPreviewImageUrl(null);
+    }
+    setPreviewOpen(true);
+  };
+
   const handleDesignExport = async (fmt: 'PNG' | 'SVG' | 'JSON') => {
     if (fmt === 'JSON') {
       downloadFile(
         'Q4_Launch_Deck.crb.json',
-        JSON.stringify({ artboard: '1280x720', layers, drawnPaths }, null, 2),
+        JSON.stringify({ artboard: artboardSize, layers, drawnPaths }, null, 2),
         'application/json'
       );
     } else if (fmt === 'SVG') {
@@ -371,11 +531,13 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
           return '';
         })
         .join('');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 475" width="1280" height="720" style="background:#1E1F26">${shapeNodes}${pathNodes}</svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 475" width="${artboardSize.width}" height="${artboardSize.height}" style="background:#1E1F26">${shapeNodes}${pathNodes}</svg>`;
       downloadFile('Q4_Launch_Deck.svg', svg, 'image/svg+xml');
     } else {
       setIsExporting(true);
-      const blob = await renderDesignToPng(layers, drawnPaths);
+      const outW = Math.min(2480, artboardSize.width);
+      const outH = Math.round((outW * artboardSize.height) / Math.max(1, artboardSize.width));
+      const blob = await renderDesignToPng(layers, drawnPaths, outW, outH);
       setIsExporting(false);
       if (blob) downloadFile('Q4_Launch_Deck.png', blob, 'image/png');
     }
@@ -393,7 +555,9 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
   };
 
   const handlePrimaryAction = async () => {
-    if (activeStudio === 'design') {
+    if (activeStudio === 'home') {
+      setActiveStudio('design');
+    } else if (activeStudio === 'design') {
       await handleDesignExport(designExportTarget);
     } else if (activeStudio === 'photo') {
       setIsExporting(true);
@@ -454,22 +618,50 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
     notify('Applied AI Crew recommendations to active pipeline');
   };
 
+  const previewDimensionsLabel =
+    activeStudio === 'design'
+      ? `${artboardSize.label} (${artboardSize.width}×${artboardSize.height})`
+      : activeStudio === 'photo'
+      ? `${photoState.dimensionLabel} (${photoState.targetWidth}×${photoState.targetHeight})`
+      : activeStudio === 'video'
+      ? `${videoSize.label} (${videoSize.width}×${videoSize.height})`
+      : '48kHz · 24-bit WAV';
+
+  const currentProviderKey =
+    manifest.activeProvider === 'gemini'
+      ? manifest.apiKeys.gemini
+      : manifest.activeProvider === 'openai'
+      ? manifest.apiKeys.openai
+      : manifest.activeProvider === 'anthropic'
+      ? manifest.apiKeys.anthropic
+      : '';
+
   return (
     <div className="h-screen flex flex-col bg-surface text-on-surface overflow-hidden">
       <TopCommandBar
         activeStudio={activeStudio}
         onSelectStudio={setActiveStudio}
-        onOpenAiCrew={() => setAiDrawerOpen(true)}
+        onOpenCreateModal={() => {
+          setCreateModalCategory('for-you');
+          setCreateModalOpen(true);
+        }}
+        onOpenPreview={handleOpenPreview}
         onPrimaryAction={handlePrimaryAction}
-        walletAddress={manifest.walletAddress}
-        walletConnected={manifest.walletConnected}
-        onToggleWallet={() =>
-          setManifest((m) => ({ ...m, walletConnected: !m.walletConnected }))
-        }
         designSaved={designSaved}
         photoFileName={photoState.fileName}
         isExporting={isExporting}
       />
+
+      {activeStudio === 'home' && (
+        <HomeView
+          onLaunchStudio={handleLaunchFromHome}
+          onOpenCreateModal={(cat = 'for-you') => {
+            setCreateModalCategory(cat);
+            setCreateModalOpen(true);
+          }}
+          onOpenAiCrew={() => setAiDrawerOpen(true)}
+        />
+      )}
 
       {activeStudio === 'design' && (
         <DesignStudio
@@ -477,6 +669,11 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
           setLayers={setLayers}
           drawnPaths={drawnPaths}
           setDrawnPaths={setDrawnPaths}
+          artboardSize={artboardSize}
+          onResizeArtboard={(preset) => {
+            setArtboardSize({ label: preset.label, width: preset.width, height: preset.height });
+            notify(`Resized artboard to ${preset.label} (${preset.width}×${preset.height})`);
+          }}
           exportTarget={designExportTarget}
           setExportTarget={setDesignExportTarget}
           onMarkDirty={() => setDesignSaved(false)}
@@ -505,10 +702,32 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
           setCaptions={setVideoCaptions}
           clips={videoClips}
           setClips={setVideoClips}
+          videoSize={videoSize}
+          aiProvider={manifest.activeProvider}
+          apiKey={currentProviderKey}
+          onResizeVideo={(preset) => {
+            setVideoSize({ label: preset.label, width: preset.width, height: preset.height });
+            notify(`Set video format to ${preset.label} (${preset.width}×${preset.height})`);
+          }}
         />
       )}
 
-      {activeStudio === 'audio' && <AudioStudio dsp={audioDsp} setDsp={setAudioDsp} />}
+      {activeStudio === 'audio' && (
+        <AudioStudio
+          dsp={audioDsp}
+          setDsp={setAudioDsp}
+          aiProvider={manifest.activeProvider}
+          apiKey={currentProviderKey}
+          onSaveApiKey={(key) => {
+            if (manifest.activeProvider === 'ollama') return;
+            const prov = manifest.activeProvider;
+            setManifest((m) => ({
+              ...m,
+              apiKeys: { ...m.apiKeys, [prov]: key },
+            }));
+          }}
+        />
+      )}
 
       {activeStudio === 'settings' && (
         <SettingsView
@@ -523,7 +742,7 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
       <AiCrewDrawer
         open={aiDrawerOpen}
         onClose={() => setAiDrawerOpen(false)}
-        activeStudio={activeStudio}
+        activeStudio={activeStudio === 'home' ? 'design' : activeStudio}
         contextSummary={{
           studio: activeStudio,
           layerCount: layers.length,
@@ -534,10 +753,73 @@ export function Workstation({ initialStudio = 'design' }: { initialStudio?: Stud
         onApplyResult={handleApplyAiResult}
       />
 
+      <CreateDesignModal
+        open={createModalOpen}
+        initialCategory={createModalCategory}
+        onClose={() => setCreateModalOpen(false)}
+        onSelect={handleLaunchFromHome}
+        onUploadMedia={(file, target) => {
+          const url = URL.createObjectURL(file);
+          if (target === 'photo') {
+            setPhotoState((p) => ({ ...p, sourceUrl: url, fileName: file.name, brushStrokes: [] }));
+            setActiveStudio('photo');
+          } else if (target === 'video') {
+            setVideoClips((prev) => [
+              ...prev,
+              {
+                id: `clip-${Date.now()}`,
+                name: file.name,
+                duration: 8,
+                start: prev.reduce((acc, c) => Math.max(acc, c.start + c.duration), 0),
+                thumbnail: file.type.startsWith('image/') ? url : '',
+                mediaUrl: url,
+                mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+              },
+            ]);
+            setActiveStudio('video');
+          } else {
+            setLayers((prev) => [
+              ...prev,
+              {
+                id: `img-${Date.now()}`,
+                name: file.name,
+                type: 'image',
+                x: 180,
+                y: 110,
+                w: 280,
+                h: 190,
+                rotation: 0,
+                radius: 6,
+                fill: '#84AAFF',
+                opacity: 100,
+                strokeWidth: 2,
+                imageUrl: url,
+                visible: true,
+                locked: false,
+              },
+            ]);
+            setActiveStudio('design');
+          }
+          notify(`Loaded ${file.name} into ${target.toUpperCase()}`);
+        }}
+      />
+
+      <PreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        studio={activeStudio}
+        previewImageUrl={previewImageUrl}
+        dimensionsLabel={previewDimensionsLabel}
+        onExport={() => {
+          setPreviewOpen(false);
+          handlePrimaryAction();
+        }}
+      />
+
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-50 px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-primary text-on-surface font-mono text-mono-sm shadow-lg"
+          className="fixed bottom-4 right-4 z-50 px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-primary text-on-surface font-mono text-mono-sm shadow-lg print:hidden"
         >
           {toast}
         </div>
