@@ -80,41 +80,6 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sync live DSP parameter changes into Web Audio nodes
-  const handleUploadAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      const arrayBuffer = await file.arrayBuffer();
-      const decoded = await ctx.decodeAudioData(arrayBuffer);
-      uploadedBufferRef.current = decoded;
-
-      // Extract 75 real waveform peak bars
-      const ch = decoded.getChannelData(0);
-      const bars = 75;
-      const blockSize = Math.max(1, Math.floor(ch.length / bars));
-      const peaks: number[] = [];
-      for (let i = 0; i < bars; i++) {
-        let max = 0;
-        for (let j = 0; j < blockSize; j++) {
-          const val = Math.abs(ch[i * blockSize + j] || 0);
-          if (val > max) max = val;
-        }
-        peaks.push(Math.min(100, Math.max(12, Math.round(max * 100))));
-      }
-      setWaveformBars(peaks);
-      setSynthConfig((prev) => ({ ...prev, title: file.name }));
-      setAiStatus(`Loaded real audio: ${file.name} (${decoded.duration.toFixed(1)}s)`);
-    } catch {
-      setAiStatus('Could not decode audio file. Try MP3 or WAV.');
-    }
-    e.target.value = '';
-  };
-
   useEffect(() => {
     if (lowNodeRef.current) lowNodeRef.current.gain.value = dsp.lowDb;
     if (midNodeRef.current) midNodeRef.current.gain.value = dsp.midDb;
@@ -398,41 +363,6 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying, dsp.trimStart, dsp.trimEnd, dsp.loop]);
 
-  const handleUploadAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      const arrayBuffer = await file.arrayBuffer();
-      const decoded = await ctx.decodeAudioData(arrayBuffer);
-      uploadedBufferRef.current = decoded;
-
-      // Extract 75 real waveform peak bars
-      const ch = decoded.getChannelData(0);
-      const bars = 75;
-      const blockSize = Math.max(1, Math.floor(ch.length / bars));
-      const peaks: number[] = [];
-      for (let i = 0; i < bars; i++) {
-        let max = 0;
-        for (let j = 0; j < blockSize; j++) {
-          const val = Math.abs(ch[i * blockSize + j] || 0);
-          if (val > max) max = val;
-        }
-        peaks.push(Math.min(100, Math.max(12, Math.round(max * 100))));
-      }
-      setWaveformBars(peaks);
-      setSynthConfig((prev) => ({ ...prev, title: file.name }));
-      setAiStatus(`Loaded real audio: ${file.name} (${decoded.duration.toFixed(1)}s)`);
-    } catch {
-      setAiStatus('Could not decode audio file. Try MP3 or WAV.');
-    }
-    e.target.value = '';
-  };
-
   useEffect(() => {
     return () => {
       try {
@@ -466,8 +396,9 @@ export const AudioStudio: React.FC<AudioStudioProps> = ({
           <div className="flex items-center gap-gutter-md">
             <h1 className="font-headline text-headline-md text-on-surface">WaveSurfer DSP Stage</h1>
             <span className="px-gutter-sm py-0.5 rounded-sm bg-primary/15 text-primary font-mono text-mono-sm tabular-nums">
-              118 BPM
+              {synthConfig.bpm} BPM
             </span>
+          </div>
           <div className="flex items-center gap-gutter-sm">
             <button
               type="button"

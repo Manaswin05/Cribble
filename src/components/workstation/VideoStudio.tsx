@@ -128,10 +128,16 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   const [videoTheme, setVideoTheme] = useState<'cyber' | 'celebration' | 'cinematic'>('cyber');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
   const rulerRef = useRef<HTMLDivElement | null>(null);
   const monitorCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoElementsRef = useRef<Record<string, HTMLVideoElement>>({});
   const imageElementsRef = useRef<Record<string, HTMLImageElement>>({});
+  const [audioTrack, setAudioTrack] = useState<{ name: string; url: string | null }>({
+    name: 'Synth_Pulse_118bpm.wav',
+    url: null,
+  });
 
   // Seed thumbnails if empty
   useEffect(() => {
@@ -169,6 +175,20 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying]);
+
+  // Sync uploaded A1 Audio track playback with timeline playhead
+  useEffect(() => {
+    const audioEl = audioElRef.current;
+    if (!audioEl || !audioTrack.url) return;
+    if (isPlaying) {
+      if (Math.abs(audioEl.currentTime - playheadSec) > 0.35) {
+        audioEl.currentTime = playheadSec % (audioEl.duration || 30);
+      }
+      if (audioEl.paused) audioEl.play().catch(() => {});
+    } else {
+      if (!audioEl.paused) audioEl.pause();
+    }
+  }, [isPlaying, playheadSec, audioTrack.url]);
 
   const activeClipIndex = clips.findIndex(
     (c) => playheadSec >= c.start && playheadSec < c.start + c.duration
@@ -424,6 +444,30 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     e.target.value = '';
   };
 
+  const handleImportAudio = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setAudioTrack({ name: file.name, url });
+    setAiStatus(`Added audio track: ${file.name}`);
+    e.target.value = '';
+  };
+
+  const handleAddStockClip = (label: string, dur: number) => {
+    const lastEnd = clips.reduce((acc, c) => Math.max(acc, c.start + c.duration), 0);
+    setClips((prev) => [
+      ...prev,
+      {
+        id: `clip-${Date.now()}`,
+        name: label,
+        duration: dur,
+        start: Math.min(TOTAL_DURATION - dur, lastEnd),
+        thumbnail: createProceduralSculptureDataUrl(),
+        mediaType: 'procedural',
+      },
+    ]);
+  };
+
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {/* Upper Split: Media Bin + Program Monitor */}
@@ -434,13 +478,30 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
           className="bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-md overflow-y-auto"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-title text-title-sm text-on-surface">Media &amp; FX</h2>
+            <h2 className="font-title text-title-sm text-on-surface">Media &amp; Assets</h2>
+          </div>
+
+          {/* Prominent Add Video / Photo & Add Audio Buttons */}
+          <div className="grid grid-cols-1 gap-gutter-xs">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="font-label text-label-md text-primary hover:underline cursor-pointer"
+              className="w-full py-2 px-gutter-sm rounded-sm bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25 font-label text-label-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
-              + Import
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                video_call
+              </span>
+              <span>+ Add Video / Photo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => audioInputRef.current?.click()}
+              className="w-full py-2 px-gutter-sm rounded-sm bg-secondary/15 text-secondary border border-secondary/40 hover:bg-secondary/25 font-label text-label-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                library_music
+              </span>
+              <span>+ Add Audio (MP3/WAV)</span>
             </button>
             <input
               ref={fileInputRef}
@@ -449,6 +510,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               onChange={handleImportMedia}
               className="hidden"
             />
+            <input
+              ref={audioInputRef}
+              type="file"
+              accept="audio/*"
+              onChange={handleImportAudio}
+              className="hidden"
+            />
+            {audioTrack.url && <audio ref={audioElRef} src={audioTrack.url} className="hidden" />}
           </div>
 
           <div className="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-surface-container-lowest border border-outline-variant">
@@ -502,6 +571,25 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </button>
                 );
               })}
+              <div className="pt-1 border-t border-outline-variant flex flex-col gap-1">
+                <span className="font-mono text-mono-sm text-outline">Quick Stock Clips</span>
+                <div className="grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleAddStockClip('B_Roll_City.mp4', 6)}
+                    className="px-2 py-1 rounded-sm bg-surface-container border border-outline-variant hover:border-primary font-mono text-mono-sm text-on-surface cursor-pointer truncate"
+                  >
+                    + B-Roll
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddStockClip('Outro_Card.mp4', 5)}
+                    className="px-2 py-1 rounded-sm bg-surface-container border border-outline-variant hover:border-primary font-mono text-mono-sm text-on-surface cursor-pointer truncate"
+                  >
+                    + Outro
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
@@ -840,14 +928,29 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
           {/* A1 Audio Track */}
           <div className="grid grid-cols-[120px_1fr] items-center">
-            <div className="px-gutter-md h-full bg-surface-container-low border-r border-outline-variant flex items-center gap-gutter-xs">
-              <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">
-                volume_up
-              </span>
-              <span className="font-label text-label-md text-on-surface-variant">A1 Audio</span>
+            <div className="px-gutter-md h-full bg-surface-container-low border-r border-outline-variant flex items-center justify-between gap-gutter-xs">
+              <div className="flex items-center gap-gutter-xs">
+                <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">
+                  volume_up
+                </span>
+                <span className="font-label text-label-md text-on-surface-variant">A1 Audio</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => audioInputRef.current?.click()}
+                title="Upload Audio Track"
+                className="text-primary hover:underline font-mono text-mono-sm cursor-pointer"
+              >
+                +
+              </button>
             </div>
             <div className="px-gutter-md flex items-center">
-              <div className="w-[78%] h-10 rounded-sm bg-surface-container border border-primary/50 px-gutter-sm flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => audioInputRef.current?.click()}
+                title="Click to replace A1 Audio track"
+                className="w-[78%] h-10 rounded-sm bg-surface-container border border-primary/50 hover:border-primary px-gutter-sm flex items-center gap-1 cursor-pointer"
+              >
                 <span className="w-1 h-3 bg-primary/60 rounded-full" />
                 <span className="w-1 h-6 bg-primary rounded-full" />
                 <span className="w-1 h-4 bg-primary/70 rounded-full" />
@@ -856,10 +959,13 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 <span className="w-1 h-3 bg-primary/60 rounded-full" />
                 <span className="w-1 h-6 bg-primary rounded-full" />
                 <span className="w-1 h-4 bg-primary/70 rounded-full" />
-                <span className="ml-gutter-md font-mono text-mono-sm text-on-surface-variant truncate">
-                  Synth_Pulse_118bpm.wav
+                <span className="ml-gutter-md font-mono text-mono-sm text-on-surface truncate">
+                  {audioTrack.name}
                 </span>
-              </div>
+                <span className="ml-auto font-mono text-mono-sm text-primary shrink-0">
+                  {audioTrack.url ? 'Custom Audio' : 'Replace'}
+                </span>
+              </button>
             </div>
           </div>
         </div>
