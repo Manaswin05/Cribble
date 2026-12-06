@@ -42,3 +42,7 @@ ai-service/.env
 # blockchain
 contracts/artifacts/
 contracts/cache/
+
+# cloudflare
+.open-next/
+.wrangler/
